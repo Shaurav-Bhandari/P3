@@ -1,0 +1,879 @@
+{
+	"folders": [
+		{
+			"name": "Antata",
+			"path": "."
+		},
+		{
+			"name": "UE5",
+			"path": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1"
+		}
+	],
+	"settings": {
+		"js/ts.tsc.autoDetect": "off",
+		"npm.autoDetect": "off",
+		"terminal.integrated.env.linux": {
+			"PATH": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1/Engine/Binaries/ThirdParty/DotNet/10.0/linux-x64:${env:PATH}",
+			"DOTNET_ROOT": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1/Engine/Binaries/ThirdParty/DotNet/10.0/linux-x64",
+			"DOTNET_HOST_PATH": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1/Engine/Binaries/ThirdParty/DotNet/10.0/linux-x64/dotnet",
+			"DOTNET_MULTILEVEL_LOOKUP": "0",
+			"DOTNET_ROLL_FORWARD": "LatestMajor"
+		}
+	},
+	"extensions": {
+		"recommendations": [
+			"ms-vscode.cpptools",
+			"ms-dotnettools.csharp"
+		]
+	},
+	"tasks": {
+		"version": "2.0.0",
+		"tasks": [
+			{
+				"label": "Antata Linux Debug Build",
+				"group": "build",
+				"command": "Engine/Build/BatchFiles/Linux/Build.sh",
+				"args": [
+					"Antata",
+					"Linux",
+					"Debug",
+					"/home/sysboid/Documents/Unreal Projects/Antata 5.8/Antata.uproject",
+					"-waitmutex"
+				],
+				"problemMatcher": "$msCompile",
+				"type": "shell",
+				"options": {
+					"cwd": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1"
+				}
+			},
+			{
+				"label": "Antata Linux Debug Rebuild",
+				"group": "build",
+				"command": "Engine/Build/BatchFiles/Linux/Build.sh",
+				"args": [
+					"Antata",
+					"Linux",
+					"Debug",
+					"/home/sysboid/Documents/Unreal Projects/Antata 5.8/Antata.uproject",
+					"-waitmutex"
+				],
+				"problemMatcher": "$msCompile",
+				"dependsOn": [
+					"Antata Linux Debug Clean"
+				],
+				"type": "shell",
+				"options": {
+					"cwd": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1"
+				}
+			},
+			{
+				"label": "Antata Linux Debug Clean",
+				"group": "build",
+				"command": "Engine/Build/BatchFiles/Linux/Build.sh",
+				"args": [
+					"Antata",
+					"Linux",
+					"Debug",
+					"/home/sysboid/Documents/Unreal Projects/Antata 5.8/Antata.uproject",
+					"-waitmutex",
+					"-clean"
+				],
+				"problemMatcher": "$msCompile",
+				"type": "shell",
+				"options": {
+					"cwd": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1"
+				}
+			},
+			{
+				"label": "Antata Linux DebugGame Build",
+				"group": "build",
+				"command": "Engine/Build/BatchFiles/Linux/Build.sh",
+				"args": [
+					"Antata",
+					"Linux",
+					"DebugGame",
+					"/home/sysboid/Documents/Unreal Projects/Antata 5.8/Antata.uproject",
+					"-waitmutex"
+				],
+				"problemMatcher": "$msCompile",
+				"type": "shell",
+				"options": {
+					"cwd": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1"
+				}
+			},
+			{
+				"label": "Antata Linux DebugGame Rebuild",
+				"group": "build",
+				"command": "Engine/Build/BatchFiles/Linux/Build.sh",
+				"args": [
+					"Antata",
+					"Linux",
+					"DebugGame",
+					"/home/sysboid/Documents/Unreal Projects/Antata 5.8/Antata.uproject",
+					"-waitmutex"
+				],
+				"problemMatcher": "$msCompile",
+				"dependsOn": [
+					"Antata Linux DebugGame Clean"
+				],
+				"type": "shell",
+				"options": {
+					"cwd": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1"
+				}
+			},
+			{
+				"label": "Antata Linux DebugGame Clean",
+				"group": "build",
+				"command": "Engine/Build/BatchFiles/Linux/Build.sh",
+				"args": [
+					"Antata",
+					"Linux",
+					"DebugGame",
+					"/home/sysboid/Documents/Unreal Projects/Antata 5.8/Antata.uproject",
+					"-waitmutex",
+					"-clean"
+				],
+				"problemMatcher": "$msCompile",
+				"type": "shell",
+				"options": {
+					"cwd": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1"
+				}
+			},
+			{
+				"label": "Antata Linux Development Build",
+				"group": "build",
+				"command": "Engine/Build/BatchFiles/Linux/Build.sh",
+				"args": [
+					"Antata",
+					"Linux",
+					"Development",
+					"/home/sysboid/Documents/Unreal Projects/Antata 5.8/Antata.uproject",
+					"-waitmutex"
+				],
+				"problemMatcher": "$msCompile",
+				"type": "shell",
+				"options": {
+					"cwd": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1"
+				}
+			},
+			{
+				"label": "Antata Linux Development Rebuild",
+				"group": "build",
+				"command": "Engine/Build/BatchFiles/Linux/Build.sh",
+				"args": [
+					"Antata",
+					"Linux",
+					"Development",
+					"/home/sysboid/Documents/Unreal Projects/Antata 5.8/Antata.uproject",
+					"-waitmutex"
+				],
+				"problemMatcher": "$msCompile",
+				"dependsOn": [
+					"Antata Linux Development Clean"
+				],
+				"type": "shell",
+				"options": {
+					"cwd": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1"
+				}
+			},
+			{
+				"label": "Antata Linux Development Clean",
+				"group": "build",
+				"command": "Engine/Build/BatchFiles/Linux/Build.sh",
+				"args": [
+					"Antata",
+					"Linux",
+					"Development",
+					"/home/sysboid/Documents/Unreal Projects/Antata 5.8/Antata.uproject",
+					"-waitmutex",
+					"-clean"
+				],
+				"problemMatcher": "$msCompile",
+				"type": "shell",
+				"options": {
+					"cwd": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1"
+				}
+			},
+			{
+				"label": "Antata Linux Test Build",
+				"group": "build",
+				"command": "Engine/Build/BatchFiles/Linux/Build.sh",
+				"args": [
+					"Antata",
+					"Linux",
+					"Test",
+					"/home/sysboid/Documents/Unreal Projects/Antata 5.8/Antata.uproject",
+					"-waitmutex"
+				],
+				"problemMatcher": "$msCompile",
+				"type": "shell",
+				"options": {
+					"cwd": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1"
+				}
+			},
+			{
+				"label": "Antata Linux Test Rebuild",
+				"group": "build",
+				"command": "Engine/Build/BatchFiles/Linux/Build.sh",
+				"args": [
+					"Antata",
+					"Linux",
+					"Test",
+					"/home/sysboid/Documents/Unreal Projects/Antata 5.8/Antata.uproject",
+					"-waitmutex"
+				],
+				"problemMatcher": "$msCompile",
+				"dependsOn": [
+					"Antata Linux Test Clean"
+				],
+				"type": "shell",
+				"options": {
+					"cwd": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1"
+				}
+			},
+			{
+				"label": "Antata Linux Test Clean",
+				"group": "build",
+				"command": "Engine/Build/BatchFiles/Linux/Build.sh",
+				"args": [
+					"Antata",
+					"Linux",
+					"Test",
+					"/home/sysboid/Documents/Unreal Projects/Antata 5.8/Antata.uproject",
+					"-waitmutex",
+					"-clean"
+				],
+				"problemMatcher": "$msCompile",
+				"type": "shell",
+				"options": {
+					"cwd": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1"
+				}
+			},
+			{
+				"label": "Antata Linux Shipping Build",
+				"group": "build",
+				"command": "Engine/Build/BatchFiles/Linux/Build.sh",
+				"args": [
+					"Antata",
+					"Linux",
+					"Shipping",
+					"/home/sysboid/Documents/Unreal Projects/Antata 5.8/Antata.uproject",
+					"-waitmutex"
+				],
+				"problemMatcher": "$msCompile",
+				"type": "shell",
+				"options": {
+					"cwd": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1"
+				}
+			},
+			{
+				"label": "Antata Linux Shipping Rebuild",
+				"group": "build",
+				"command": "Engine/Build/BatchFiles/Linux/Build.sh",
+				"args": [
+					"Antata",
+					"Linux",
+					"Shipping",
+					"/home/sysboid/Documents/Unreal Projects/Antata 5.8/Antata.uproject",
+					"-waitmutex"
+				],
+				"problemMatcher": "$msCompile",
+				"dependsOn": [
+					"Antata Linux Shipping Clean"
+				],
+				"type": "shell",
+				"options": {
+					"cwd": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1"
+				}
+			},
+			{
+				"label": "Antata Linux Shipping Clean",
+				"group": "build",
+				"command": "Engine/Build/BatchFiles/Linux/Build.sh",
+				"args": [
+					"Antata",
+					"Linux",
+					"Shipping",
+					"/home/sysboid/Documents/Unreal Projects/Antata 5.8/Antata.uproject",
+					"-waitmutex",
+					"-clean"
+				],
+				"problemMatcher": "$msCompile",
+				"type": "shell",
+				"options": {
+					"cwd": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1"
+				}
+			},
+			{
+				"label": "Antata LinuxArm64 Debug Build",
+				"group": "build",
+				"command": "Engine/Build/BatchFiles/Linux/Build.sh",
+				"args": [
+					"Antata",
+					"LinuxArm64",
+					"Debug",
+					"/home/sysboid/Documents/Unreal Projects/Antata 5.8/Antata.uproject",
+					"-waitmutex"
+				],
+				"problemMatcher": "$msCompile",
+				"type": "shell",
+				"options": {
+					"cwd": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1"
+				}
+			},
+			{
+				"label": "Antata LinuxArm64 Debug Rebuild",
+				"group": "build",
+				"command": "Engine/Build/BatchFiles/Linux/Build.sh",
+				"args": [
+					"Antata",
+					"LinuxArm64",
+					"Debug",
+					"/home/sysboid/Documents/Unreal Projects/Antata 5.8/Antata.uproject",
+					"-waitmutex"
+				],
+				"problemMatcher": "$msCompile",
+				"dependsOn": [
+					"Antata LinuxArm64 Debug Clean"
+				],
+				"type": "shell",
+				"options": {
+					"cwd": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1"
+				}
+			},
+			{
+				"label": "Antata LinuxArm64 Debug Clean",
+				"group": "build",
+				"command": "Engine/Build/BatchFiles/Linux/Build.sh",
+				"args": [
+					"Antata",
+					"LinuxArm64",
+					"Debug",
+					"/home/sysboid/Documents/Unreal Projects/Antata 5.8/Antata.uproject",
+					"-waitmutex",
+					"-clean"
+				],
+				"problemMatcher": "$msCompile",
+				"type": "shell",
+				"options": {
+					"cwd": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1"
+				}
+			},
+			{
+				"label": "Antata LinuxArm64 DebugGame Build",
+				"group": "build",
+				"command": "Engine/Build/BatchFiles/Linux/Build.sh",
+				"args": [
+					"Antata",
+					"LinuxArm64",
+					"DebugGame",
+					"/home/sysboid/Documents/Unreal Projects/Antata 5.8/Antata.uproject",
+					"-waitmutex"
+				],
+				"problemMatcher": "$msCompile",
+				"type": "shell",
+				"options": {
+					"cwd": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1"
+				}
+			},
+			{
+				"label": "Antata LinuxArm64 DebugGame Rebuild",
+				"group": "build",
+				"command": "Engine/Build/BatchFiles/Linux/Build.sh",
+				"args": [
+					"Antata",
+					"LinuxArm64",
+					"DebugGame",
+					"/home/sysboid/Documents/Unreal Projects/Antata 5.8/Antata.uproject",
+					"-waitmutex"
+				],
+				"problemMatcher": "$msCompile",
+				"dependsOn": [
+					"Antata LinuxArm64 DebugGame Clean"
+				],
+				"type": "shell",
+				"options": {
+					"cwd": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1"
+				}
+			},
+			{
+				"label": "Antata LinuxArm64 DebugGame Clean",
+				"group": "build",
+				"command": "Engine/Build/BatchFiles/Linux/Build.sh",
+				"args": [
+					"Antata",
+					"LinuxArm64",
+					"DebugGame",
+					"/home/sysboid/Documents/Unreal Projects/Antata 5.8/Antata.uproject",
+					"-waitmutex",
+					"-clean"
+				],
+				"problemMatcher": "$msCompile",
+				"type": "shell",
+				"options": {
+					"cwd": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1"
+				}
+			},
+			{
+				"label": "Antata LinuxArm64 Development Build",
+				"group": "build",
+				"command": "Engine/Build/BatchFiles/Linux/Build.sh",
+				"args": [
+					"Antata",
+					"LinuxArm64",
+					"Development",
+					"/home/sysboid/Documents/Unreal Projects/Antata 5.8/Antata.uproject",
+					"-waitmutex"
+				],
+				"problemMatcher": "$msCompile",
+				"type": "shell",
+				"options": {
+					"cwd": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1"
+				}
+			},
+			{
+				"label": "Antata LinuxArm64 Development Rebuild",
+				"group": "build",
+				"command": "Engine/Build/BatchFiles/Linux/Build.sh",
+				"args": [
+					"Antata",
+					"LinuxArm64",
+					"Development",
+					"/home/sysboid/Documents/Unreal Projects/Antata 5.8/Antata.uproject",
+					"-waitmutex"
+				],
+				"problemMatcher": "$msCompile",
+				"dependsOn": [
+					"Antata LinuxArm64 Development Clean"
+				],
+				"type": "shell",
+				"options": {
+					"cwd": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1"
+				}
+			},
+			{
+				"label": "Antata LinuxArm64 Development Clean",
+				"group": "build",
+				"command": "Engine/Build/BatchFiles/Linux/Build.sh",
+				"args": [
+					"Antata",
+					"LinuxArm64",
+					"Development",
+					"/home/sysboid/Documents/Unreal Projects/Antata 5.8/Antata.uproject",
+					"-waitmutex",
+					"-clean"
+				],
+				"problemMatcher": "$msCompile",
+				"type": "shell",
+				"options": {
+					"cwd": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1"
+				}
+			},
+			{
+				"label": "Antata LinuxArm64 Test Build",
+				"group": "build",
+				"command": "Engine/Build/BatchFiles/Linux/Build.sh",
+				"args": [
+					"Antata",
+					"LinuxArm64",
+					"Test",
+					"/home/sysboid/Documents/Unreal Projects/Antata 5.8/Antata.uproject",
+					"-waitmutex"
+				],
+				"problemMatcher": "$msCompile",
+				"type": "shell",
+				"options": {
+					"cwd": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1"
+				}
+			},
+			{
+				"label": "Antata LinuxArm64 Test Rebuild",
+				"group": "build",
+				"command": "Engine/Build/BatchFiles/Linux/Build.sh",
+				"args": [
+					"Antata",
+					"LinuxArm64",
+					"Test",
+					"/home/sysboid/Documents/Unreal Projects/Antata 5.8/Antata.uproject",
+					"-waitmutex"
+				],
+				"problemMatcher": "$msCompile",
+				"dependsOn": [
+					"Antata LinuxArm64 Test Clean"
+				],
+				"type": "shell",
+				"options": {
+					"cwd": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1"
+				}
+			},
+			{
+				"label": "Antata LinuxArm64 Test Clean",
+				"group": "build",
+				"command": "Engine/Build/BatchFiles/Linux/Build.sh",
+				"args": [
+					"Antata",
+					"LinuxArm64",
+					"Test",
+					"/home/sysboid/Documents/Unreal Projects/Antata 5.8/Antata.uproject",
+					"-waitmutex",
+					"-clean"
+				],
+				"problemMatcher": "$msCompile",
+				"type": "shell",
+				"options": {
+					"cwd": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1"
+				}
+			},
+			{
+				"label": "Antata LinuxArm64 Shipping Build",
+				"group": "build",
+				"command": "Engine/Build/BatchFiles/Linux/Build.sh",
+				"args": [
+					"Antata",
+					"LinuxArm64",
+					"Shipping",
+					"/home/sysboid/Documents/Unreal Projects/Antata 5.8/Antata.uproject",
+					"-waitmutex"
+				],
+				"problemMatcher": "$msCompile",
+				"type": "shell",
+				"options": {
+					"cwd": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1"
+				}
+			},
+			{
+				"label": "Antata LinuxArm64 Shipping Rebuild",
+				"group": "build",
+				"command": "Engine/Build/BatchFiles/Linux/Build.sh",
+				"args": [
+					"Antata",
+					"LinuxArm64",
+					"Shipping",
+					"/home/sysboid/Documents/Unreal Projects/Antata 5.8/Antata.uproject",
+					"-waitmutex"
+				],
+				"problemMatcher": "$msCompile",
+				"dependsOn": [
+					"Antata LinuxArm64 Shipping Clean"
+				],
+				"type": "shell",
+				"options": {
+					"cwd": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1"
+				}
+			},
+			{
+				"label": "Antata LinuxArm64 Shipping Clean",
+				"group": "build",
+				"command": "Engine/Build/BatchFiles/Linux/Build.sh",
+				"args": [
+					"Antata",
+					"LinuxArm64",
+					"Shipping",
+					"/home/sysboid/Documents/Unreal Projects/Antata 5.8/Antata.uproject",
+					"-waitmutex",
+					"-clean"
+				],
+				"problemMatcher": "$msCompile",
+				"type": "shell",
+				"options": {
+					"cwd": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1"
+				}
+			},
+			{
+				"label": "AntataEditor Linux Debug Build",
+				"group": "build",
+				"command": "Engine/Build/BatchFiles/Linux/Build.sh",
+				"args": [
+					"AntataEditor",
+					"Linux",
+					"Debug",
+					"/home/sysboid/Documents/Unreal Projects/Antata 5.8/Antata.uproject",
+					"-waitmutex"
+				],
+				"problemMatcher": "$msCompile",
+				"type": "shell",
+				"options": {
+					"cwd": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1"
+				}
+			},
+			{
+				"label": "AntataEditor Linux Debug Rebuild",
+				"group": "build",
+				"command": "Engine/Build/BatchFiles/Linux/Build.sh",
+				"args": [
+					"AntataEditor",
+					"Linux",
+					"Debug",
+					"/home/sysboid/Documents/Unreal Projects/Antata 5.8/Antata.uproject",
+					"-waitmutex"
+				],
+				"problemMatcher": "$msCompile",
+				"dependsOn": [
+					"AntataEditor Linux Debug Clean"
+				],
+				"type": "shell",
+				"options": {
+					"cwd": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1"
+				}
+			},
+			{
+				"label": "AntataEditor Linux Debug Clean",
+				"group": "build",
+				"command": "Engine/Build/BatchFiles/Linux/Build.sh",
+				"args": [
+					"AntataEditor",
+					"Linux",
+					"Debug",
+					"/home/sysboid/Documents/Unreal Projects/Antata 5.8/Antata.uproject",
+					"-waitmutex",
+					"-clean"
+				],
+				"problemMatcher": "$msCompile",
+				"type": "shell",
+				"options": {
+					"cwd": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1"
+				}
+			},
+			{
+				"label": "AntataEditor Linux DebugGame Build",
+				"group": "build",
+				"command": "Engine/Build/BatchFiles/Linux/Build.sh",
+				"args": [
+					"AntataEditor",
+					"Linux",
+					"DebugGame",
+					"/home/sysboid/Documents/Unreal Projects/Antata 5.8/Antata.uproject",
+					"-waitmutex"
+				],
+				"problemMatcher": "$msCompile",
+				"type": "shell",
+				"options": {
+					"cwd": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1"
+				}
+			},
+			{
+				"label": "AntataEditor Linux DebugGame Rebuild",
+				"group": "build",
+				"command": "Engine/Build/BatchFiles/Linux/Build.sh",
+				"args": [
+					"AntataEditor",
+					"Linux",
+					"DebugGame",
+					"/home/sysboid/Documents/Unreal Projects/Antata 5.8/Antata.uproject",
+					"-waitmutex"
+				],
+				"problemMatcher": "$msCompile",
+				"dependsOn": [
+					"AntataEditor Linux DebugGame Clean"
+				],
+				"type": "shell",
+				"options": {
+					"cwd": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1"
+				}
+			},
+			{
+				"label": "AntataEditor Linux DebugGame Clean",
+				"group": "build",
+				"command": "Engine/Build/BatchFiles/Linux/Build.sh",
+				"args": [
+					"AntataEditor",
+					"Linux",
+					"DebugGame",
+					"/home/sysboid/Documents/Unreal Projects/Antata 5.8/Antata.uproject",
+					"-waitmutex",
+					"-clean"
+				],
+				"problemMatcher": "$msCompile",
+				"type": "shell",
+				"options": {
+					"cwd": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1"
+				}
+			},
+			{
+				"label": "AntataEditor Linux Development Build",
+				"group": "build",
+				"command": "Engine/Build/BatchFiles/Linux/Build.sh",
+				"args": [
+					"AntataEditor",
+					"Linux",
+					"Development",
+					"/home/sysboid/Documents/Unreal Projects/Antata 5.8/Antata.uproject",
+					"-waitmutex"
+				],
+				"problemMatcher": "$msCompile",
+				"type": "shell",
+				"options": {
+					"cwd": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1"
+				}
+			},
+			{
+				"label": "AntataEditor Linux Development Rebuild",
+				"group": "build",
+				"command": "Engine/Build/BatchFiles/Linux/Build.sh",
+				"args": [
+					"AntataEditor",
+					"Linux",
+					"Development",
+					"/home/sysboid/Documents/Unreal Projects/Antata 5.8/Antata.uproject",
+					"-waitmutex"
+				],
+				"problemMatcher": "$msCompile",
+				"dependsOn": [
+					"AntataEditor Linux Development Clean"
+				],
+				"type": "shell",
+				"options": {
+					"cwd": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1"
+				}
+			},
+			{
+				"label": "AntataEditor Linux Development Clean",
+				"group": "build",
+				"command": "Engine/Build/BatchFiles/Linux/Build.sh",
+				"args": [
+					"AntataEditor",
+					"Linux",
+					"Development",
+					"/home/sysboid/Documents/Unreal Projects/Antata 5.8/Antata.uproject",
+					"-waitmutex",
+					"-clean"
+				],
+				"problemMatcher": "$msCompile",
+				"type": "shell",
+				"options": {
+					"cwd": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1"
+				}
+			}
+		]
+	},
+	"launch": {
+		"version": "0.2.0",
+		"configurations": [
+			{
+				"name": "Launch Antata (Debug)",
+				"request": "launch",
+				"program": "/home/sysboid/Documents/Unreal Projects/Antata 5.8/Binaries/Linux/UnrealGame-Linux-Debug",
+				"preLaunchTask": "Antata Linux Debug Build",
+				"args": [
+				],
+				"cwd": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1",
+				"type": "cppdbg",
+				"visualizerFile": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1/Engine/Extras/VisualStudioDebugging/Unreal.natvis",
+				"showDisplayString": true
+			},
+			{
+				"name": "Launch Antata (DebugGame)",
+				"request": "launch",
+				"program": "/home/sysboid/Documents/Unreal Projects/Antata 5.8/Binaries/Linux/UnrealGame-Linux-DebugGame",
+				"preLaunchTask": "Antata Linux DebugGame Build",
+				"args": [
+				],
+				"cwd": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1",
+				"type": "cppdbg",
+				"visualizerFile": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1/Engine/Extras/VisualStudioDebugging/Unreal.natvis",
+				"showDisplayString": true
+			},
+			{
+				"name": "Launch Antata (Development)",
+				"request": "launch",
+				"program": "/home/sysboid/Documents/Unreal Projects/Antata 5.8/Binaries/Linux/UnrealGame",
+				"preLaunchTask": "Antata Linux Development Build",
+				"args": [
+				],
+				"cwd": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1",
+				"type": "cppdbg",
+				"visualizerFile": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1/Engine/Extras/VisualStudioDebugging/Unreal.natvis",
+				"showDisplayString": true
+			},
+			{
+				"name": "Launch Antata (Test)",
+				"request": "launch",
+				"program": "/home/sysboid/Documents/Unreal Projects/Antata 5.8/Binaries/Linux/UnrealGame-Linux-Test",
+				"preLaunchTask": "Antata Linux Test Build",
+				"args": [
+				],
+				"cwd": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1",
+				"type": "cppdbg",
+				"visualizerFile": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1/Engine/Extras/VisualStudioDebugging/Unreal.natvis",
+				"showDisplayString": true
+			},
+			{
+				"name": "Launch Antata (Shipping)",
+				"request": "launch",
+				"program": "/home/sysboid/Documents/Unreal Projects/Antata 5.8/Binaries/Linux/UnrealGame-Linux-Shipping",
+				"preLaunchTask": "Antata Linux Shipping Build",
+				"args": [
+				],
+				"cwd": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1",
+				"type": "cppdbg",
+				"visualizerFile": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1/Engine/Extras/VisualStudioDebugging/Unreal.natvis",
+				"showDisplayString": true
+			},
+			{
+				"name": "Launch AntataEditor (Debug)",
+				"request": "launch",
+				"program": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1/Engine/Binaries/Linux/UnrealEditor-Linux-Debug",
+				"preLaunchTask": "AntataEditor Linux Debug Build",
+				"args": [
+					"/home/sysboid/Documents/Unreal Projects/Antata 5.8/Antata.uproject"
+				],
+				"cwd": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1",
+				"type": "cppdbg",
+				"visualizerFile": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1/Engine/Extras/VisualStudioDebugging/Unreal.natvis",
+				"showDisplayString": true
+			},
+			{
+				"name": "Launch AntataEditor (DebugGame)",
+				"request": "launch",
+				"program": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1/Engine/Binaries/Linux/UnrealEditor-Linux-DebugGame",
+				"preLaunchTask": "AntataEditor Linux DebugGame Build",
+				"args": [
+					"/home/sysboid/Documents/Unreal Projects/Antata 5.8/Antata.uproject"
+				],
+				"cwd": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1",
+				"type": "cppdbg",
+				"visualizerFile": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1/Engine/Extras/VisualStudioDebugging/Unreal.natvis",
+				"showDisplayString": true
+			},
+			{
+				"name": "Launch AntataEditor (Development)",
+				"request": "launch",
+				"program": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1/Engine/Binaries/Linux/UnrealEditor",
+				"preLaunchTask": "AntataEditor Linux Development Build",
+				"args": [
+					"/home/sysboid/Documents/Unreal Projects/Antata 5.8/Antata.uproject"
+				],
+				"cwd": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1",
+				"type": "cppdbg",
+				"visualizerFile": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1/Engine/Extras/VisualStudioDebugging/Unreal.natvis",
+				"showDisplayString": true
+			},
+			{
+				"name": "Generate Project Files",
+				"type": "coreclr",
+				"request": "launch",
+				"preLaunchTask": "UnrealBuildTool Linux Development Build",
+				"program": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1/Engine/Build/BatchFiles/RunUBT.sh",
+				"args": [
+					"-projectfiles",
+					"-vscode",
+					"-project=/home/sysboid/Documents/Unreal Projects/Antata 5.8/Antata.uproject",
+					"-game",
+					"-engine",
+					"-dotnet"
+				],
+				"env": {
+					"PATH": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1/Engine/Binaries/ThirdParty/DotNet/10.0/linux-x64:${env:PATH}",
+					"DOTNET_ROOT": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1/Engine/Binaries/ThirdParty/DotNet/10.0/linux-x64",
+					"DOTNET_HOST_PATH": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1/Engine/Binaries/ThirdParty/DotNet/10.0/linux-x64/dotnet",
+					"DOTNET_MULTILEVEL_LOOKUP": "0",
+					"DOTNET_ROLL_FORWARD": "LatestMajor"
+				},
+				"console": "internalConsole",
+				"internalConsoleOptions": "openOnSessionStart",
+				"stopAtEntry": false,
+				"cwd": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1"
+			}
+		]
+	}
+}

@@ -1,0 +1,22 @@
+// Fill out your copyright notice in the Description page of Project Settings.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Abilities/GameplayAbility.h"
+#include "AntataGameplayAbilityBase.generated.h"
+
+/**
+ * 
+ */
+yUCLASS()
+class ANTATA_API UAntataGameplayAbilityBase : public UGameplayAbility
+{
+	GENERATED_BODY()
+public:
+	UAntataGameplayAbilityBase();
+	
+	//Input Tag.
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Input")
+	FGameplayTag InputTag;
+};

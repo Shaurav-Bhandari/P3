@@ -1,0 +1,10 @@
+[
+	{
+		"file": "/home/sysboid/Documents/Unreal Projects/Antata 5.8/Source/Antata/Antata.cpp",
+		"arguments": [
+			"/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1/Engine/Extras/ThirdPartyNotUE/SDKs/HostLinux/Linux_x64/v26_clang-20.1.8-rockylinux8/x86_64-unknown-linux-gnu/bin/clang++",
+			"@/home/sysboid/Documents/Unreal Projects/Antata 5.8/.vscode/compileCommands_Antata/Antata.0.rsp"
+		],
+		"directory": "/home/sysboid/Documents/Linux_Unreal_Engine_5.8.1/Engine/Source"
+	}
+]

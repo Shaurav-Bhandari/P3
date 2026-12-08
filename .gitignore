@@ -1,0 +1,147 @@
+# ---------------------------------------------------------------
+# Unreal Engine .gitignore
+# ---------------------------------------------------------------
+
+# Generated build and cache folders (project root)
+Binaries/
+Build/
+DerivedDataCache/
+Intermediate/
+Saved/
+
+# Generated project files (regenerate from the .uproject)
+.vs/
+.idea/
+.vscode/
+*.sln
+*.suo
+*.opensdf
+*.sdf
+*.VC.db
+*.VC.opendb
+*.xcodeproj
+*.xcworkspace
+*.code-workspace
+*.vcxproj
+*.vcxproj.filters
+*.vcxproj.user
+*.csproj
+*.pyproj
+*.DotSettings.user
+CMakeLists.txt
+cmake-build-*/
+compile_commands.json
+.ccls-cache/
+.clangd/
+
+# Plugin build output (keep plugin Source/, Content/, and .uplugin)
+Plugins/*/Binaries/
+Plugins/*/Build/
+Plugins/*/Intermediate/
+Plugins/*/Saved/
+Plugins/**/Binaries/
+Plugins/**/Intermediate/
+
+# Builds and packaged output
+[Bb]uilds/
+[Pp]ackaged/
+[Aa]rchive/
+*.apk
+*.aab
+*.ipa
+*.app
+*.exe
+*.pdb
+*.ilk
+*.exp
+
+# Compiled objects and libraries
+*.o
+*.obj
+*.lib
+*.a
+*.dll
+*.so
+*.dylib
+*.d
+*.gch
+*.pch
+*.slo
+*.lo
+*.lai
+*.la
+*.mod
+*.smod
+
+# Visual Studio and compiler caches
+.vs/
+ipch/
+*.aps
+*.ncb
+*.opendb
+*.VC.VC.opendb
+*.tlog
+*.log
+*.user
+*.userosscache
+*.userprefs
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+bld/
+
+# Rider
+.idea/
+*.sln.iml
+
+# Xcode / macOS
+.DS_Store
+*.xcuserstate
+xcuserdata/
+*.mode1v3
+*.mode2v3
+*.perspectivev3
+
+# Unreal-specific generated and temp files
+*.VC.db
+*.opensdf
+*.sdf
+*.tmp
+*.temp
+*.bak
+*.swp
+*~
+
+# Crash reports and logs
+Saved/Crashes/
+Saved/Logs/
+Saved/Autosaves/
+Saved/Backup/
+Saved/Config/CrashReportClient/
+*.dmp
+
+# Shader and derived data caches
+DerivedDataCache/
+Saved/ShaderDebugInfo/
+Saved/Cooked/
+Saved/StagedBuilds/
+
+# Source control / editor leftovers
+*.orig
+*.rej
+.vs/
+*.kdev4
+.cproject
+.project
+.settings/
+
+# Python (if using Unreal Python scripting)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local environment files
+.env
+*.local
