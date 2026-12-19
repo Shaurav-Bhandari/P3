@@ -21,14 +21,24 @@ namespace CoreVerbTags
 {
 	ANTATA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Ability_Hold);
 	ANTATA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Ability_Redaction);
+	ANTATA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Ability_Marginalia);
+	ANTATA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Ability_Fold);
 
 	ANTATA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(State_Holding);   // for as long as the Hold field exists
 	ANTATA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(State_Redacting); // the short window right after a rewind
 	ANTATA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(State_Casting);   // waiting out the low-Coherence delay
+	ANTATA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(State_Marginalia);
+	ANTATA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(State_Folding);
+	ANTATA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(State_Disoriented);
+	ANTATA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(State_NoTranspose);
 
 	ANTATA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_AbilityActivated); // InstigatorTags holds the verb's Ability_* tag
 	ANTATA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_RedactionCompleted); // a rewind happened. Magnitude = health restored. The scar is on the state history component
+	ANTATA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_EchoExpired);
+	ANTATA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_EchoDestroyed);
+	ANTATA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_FoldCompleted);
 
 	// SET BY CALLER
 	ANTATA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Data_Heal);        // health to restore
+	ANTATA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Data_DisorientSeconds);
 }

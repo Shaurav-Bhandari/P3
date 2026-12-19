@@ -13,10 +13,29 @@
 #include "Animation/AnimMontage.h"
 #include "GameplayEffect.h"
 #include "Abilities/Combat/CoreCombatTags.h"
+#include "Abilities/Combat/CombatMeter/CoreCombatMeterTags.h"
 
 #include "Logs.h"
 
 DEFINE_LOG_CATEGORY(LogAntataGAS);
+
+namespace
+{
+	/** Tells the owner's ASC about a combat action (the combat meter, telemetry). The payload carries what a listener needs to tell actions apart. */
+	void SendComboEvent(UAbilitySystemComponent* ASC, const AActor* Avatar, const FGameplayTag& EventTag, const UObject* AttackSet, int32 NodeIndex, const FGameplayTagContainer& NodeTags, const AActor* Target)
+	{
+		if (!ASC) { return; }
+
+		FGameplayEventData Data;
+		Data.EventTag = EventTag;
+		Data.Instigator = Avatar;
+		Data.Target = Target;
+		Data.OptionalObject = AttackSet;                            // which attack set
+		Data.EventMagnitude = static_cast<float>(NodeIndex);        // which node in it
+		Data.InstigatorTags = NodeTags;                             // the node's GrantedTags (e.g. State.Combat.Finisher)
+		ASC->HandleGameplayEvent(EventTag, &Data);
+	}
+}
 
 
 UGa_ComboBase::UGa_ComboBase()
@@ -128,6 +147,7 @@ void UGa_ComboBase::StartNode(int32 NodeIndex)
 		return;
 	}
 	OnNodeStarted(NodeIndex, Node);
+	SendComboEvent(GetAbilitySystemComponentFromActorInfo(), GetAvatarActorFromActorInfo(), CoreCombatMeterTags::Event_NodeStarted.GetTag(), AttackSet, NodeIndex, Node.GrantedTags, nullptr);
 }
 
 bool UGa_ComboBase::PlayNodeMontage(const FAttackNode& Node)
@@ -164,6 +184,11 @@ bool UGa_ComboBase::PlayNodeMontage(const FAttackNode& Node)
 	UAnimInstance* AI = CurrentActorInfo ? CurrentActorInfo->GetAnimInstance() : nullptr;
 	return true;
 
+}
+
+void UGa_ComboBase::RequestAdvance()
+{
+	OnInputPressed(0.f);
 }
 
 bool UGa_ComboBase::TryAdvance()
@@ -327,6 +352,7 @@ void UGa_ComboBase::OnHitEvent(FGameplayEventData Payload)
 		if (UAbilitySystemComponent* TargetASC = UAbilitySystemGlobals::GetAbilitySystemComponentFromActor(Target))
 		{
 			OnHitTarget(Node, TargetASC, Hit, Scale);
+			SendComboEvent(GetAbilitySystemComponentFromActorInfo(), Avatar, CoreCombatMeterTags::Event_HitConfirmed.GetTag(), AttackSet, CurrentNode, Node.GrantedTags, Target);
 		}
 	}
 }

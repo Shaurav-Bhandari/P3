@@ -1,23 +1,24 @@
-// Fill out your copyright notice in the Description page of Project Settings.
-// This file aims to make a shared combat system accross NPC and Enemy AI whivh van be extended later
 #pragma once
 
 #include "CoreMinimal.h"
-#include "GameplayEffectTypes.h"
-#include "GameplayTagContainer.h"
 #include "Engine/DataAsset.h"
+#include "GameplayTagContainer.h"
+#include "Misc/EnumRange.h"
+#include "GameplayEffectTypes.h"
 #include "CombatData.generated.h"
 
+class UCombatMovesetData;
 
-//class UCombatMovesetData;
-
+// =====================================================================================
+// Shared enums
+// =====================================================================================
 
 /**
  * Opponent playstyle traits (0..1, 0.5 = unknown). Patterns/plans DECLARE which traits they counter;
  * only adaptive brains (e.g. the enemy brain in Enemy/) measure and interpret them. Plain NPC brains ignore them.
  */
 UENUM(BlueprintType)
-enum class EOpponentTrait : uint8 
+enum class EOpponentTrait : uint8
 {
 	Dodger,       // fraction of attack pulses the opponent dodges
 	Parrier,      // ... parries
@@ -27,20 +28,26 @@ enum class EOpponentTrait : uint8
 	Punisher,     // attacks back inside the recovery window after our whiffs
 	EarlyDodger,  // starts dodges well before the hit frame (beat with delayed/feint patterns)
 	Healer,       // heals per minute
-	Provokable    // takes the bait after a bait-taunt	
+	Provokable    // takes the bait after a bait-taunt
 };
 ENUM_RANGE_BY_FIRST_AND_LAST(EOpponentTrait, EOpponentTrait::Dodger, EOpponentTrait::Provokable);
 
+UENUM(BlueprintType)
+enum class EPulseOutcome : uint8 { Hit, Blocked, Dodged, Parried, Whiff };
+
+// =====================================================================================
 // Pattern: a selectable INTENT into the moveset's combo graph.
 // Range, timing, posture, tracking and movement live in the ENTRY node's FCombatMoveSpec.
+// =====================================================================================
+
 UCLASS(BlueprintType)
 class ANTATA_API UCombatPattern : public UPrimaryDataAsset
 {
 	GENERATED_BODY()
 public:
-	//Loose tags on the owner only during activation. Match them in FAttackNode to pick entry node
-	UPROPERTY(EditAnywhere, Category= "Execution") FGameplayTagContainer EntryTags;
-	
+	// ---- Execution ----
+	/** Loose tags on the owner ONLY during activation. Match them in FAttackNode::EntryRequirements to pick the entry node. */
+	UPROPERTY(EditAnywhere, Category = "Execution") FGameplayTagContainer EntryTags;
 	/** Loose tags held for the whole chain. Match them in FComboLinks::Requirements to steer branches. */
 	UPROPERTY(EditAnywhere, Category = "Execution") FGameplayTagContainer BranchTags;
 	/** Nodes to chain (rolled per use, scaled by plan aggression). 1 = single hit. */
@@ -64,8 +71,9 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Scoring") FGameplayTagContainer PatternTags;
 };
 
-
+// =====================================================================================
 // Plan: a strategy / stance the brain runs under (aggressive, defensive, escort, guard...).
+// =====================================================================================
 
 UCLASS(BlueprintType)
 class ANTATA_API UCombatPlan : public UPrimaryDataAsset
@@ -94,15 +102,17 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Behaviour") FGameplayTagContainer GrantedTags;
 };
 
-
+// =====================================================================================
 // Profile: per-NPC combat configuration (generic). Enemy/ extends it with learning + taunts.
+// =====================================================================================
+
 UCLASS(BlueprintType)
 class ANTATA_API UCombatProfile : public UPrimaryDataAsset
 {
 	GENERATED_BODY()
 public:
-	/** Default kit (archetype/weapon). Swap at runtime with UNpcCombatBrain::SetMoveset(). Owns the patterns. */
-//	UPROPERTY(EditAnywhere, Category = "Content") TObjectPtr<UCombatMovesetData> Moveset;
+	/** Default kit (archetype/weapon). Swap at runtime with UCombatBrain::SetMoveset(). Owns the patterns. */
+	UPROPERTY(EditAnywhere, Category = "Content") TObjectPtr<UCombatMovesetData> Moveset;
 	UPROPERTY(EditAnywhere, Category = "Content") TArray<TObjectPtr<UCombatPlan>> Plans;
 
 	/** Fallback spacing when neither plan nor moveset provides a preferred range. */

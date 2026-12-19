@@ -1,6 +1,13 @@
 # Antata AI: shared combat core (`AI/`) + two separate brain systems (`NPC/`, `Enemy/`)
 
-Drop the three folders into `Source/Antata/`. Includes are folder-qualified (`AI/...`, `NPC/...`, `Enemy/...`). **Not compiled**: I only had your combat headers, no `.cpp`. See §11.
+## Integration status (2026-12-19)
+
+The AI package has been integrated into `Source/Antata` under the existing `AI`, `NPC`, and `Enemy` folder conventions. The `AntataEditor-Linux-Development` target compiled and linked successfully after integration.
+
+- Existing combo/damage/posture systems remain authoritative.
+- `UGa_ComboBase::RequestAdvance` provides the AI-facing combo advance operation.
+- `TAG_Data_PostureDamage` is owned by the existing posture tag module; no duplicate AI definition remains.
+- StateTree assets, movesets, profiles, and controller setup remain Blueprint/editor work.
 
 ---
 

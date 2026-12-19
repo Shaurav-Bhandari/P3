@@ -304,3 +304,37 @@ Every cue also receives a `Location` and an `Instigator` (the caster, or the ech
 
 **Editor:** add `UCombatProfileComponent` to the player Blueprint. Tune the thresholds on it if needed.
 
+---
+
+# ANTATA — Actual Temporal Implementation Audit
+
+**Last reconciled:** 2026-12-16
+
+Status: Resource, combat meter, evade, Hold, Redaction, Marginalia, and Fold C++ sources have been integrated and the AntataEditor Linux Development target was built successfully. Blueprint assets and runtime behavior still require editor configuration and playtesting.
+
+## Source reconciliation
+- The project-design PDF was available and reviewed at a relevant-mechanics level.
+- `Pasted text(1).txt` was not available in the workspace or accessible environment; the implementation was reconciled against the proposal details supplied by the request and the repository's `AntataCombat` proposal files.
+- Existing Time Core, damage pipeline, posture system, stamina system, combo system, combat meter, and evade implementation remain authoritative.
+- No second Time Core or damage pipeline was introduced.
+- A separate state-history component was added because no existing `UTimeRecorderComponent` or equivalent player rewind recorder was present in source.
+
+## Implemented C++ state
+- Margin, MaxMargin, MarginRegenRate, Coherence, and MaxCoherence are initialized and clamped in `UGlobalAttributeSet`.
+- Margin uses existing GAS Instant/periodic effects and refunds through `TemporalResources::RefundMargin`.
+- RewindFP remains separate and dormant.
+- Combat Meter/Cadence and Flow State remain in the existing combat-meter components.
+- Dodge, Duck, and Vault remain integrated with stamina and damage-negation tags.
+- Hold reuses `UGa_TimeField` and `ATimeFieldActor`; configured for 0.28 nominal scale, 1500 radius, and 3.5 seconds.
+- Redaction uses `UStateHistoryComponent`, rewinds only the player, validates a test destination, applies capped healing, and never restores Health directly from history.
+- Marginalia uses `UStrikeLogComponent`, `AEchoCharacter`, fixed echo damage, the established `UGe_Damage` pipeline, and a once-only full-duration Margin refund.
+- Fold validates front-cone targeting and both destinations, commits cost only after validation, stops movement, cancels configured target abilities, and applies a timed disorientation tag.
+- Low-Coherence cast delay uses the existing world-clock ability-task timers and does not spend resources before delay completion.
+
+## Deferred / Blueprint-dependent
+- Ability Blueprint assets, cooldown/cost Gameplay Effects, startup Margin-regen effect, player component attachments, and Echo Blueprint subclass are not guaranteed by C++ source alone.
+- Coherence reset on encounter end requires an encounter End event or explicit call to `TemporalResources::ResetCoherence`.
+- Vault meter rewards require a Combat Meter Profile entry for `Event.Combat.VaultSuccess`.
+- Gameplay Cue Notify assets are hooks only; gameplay logic does not depend on them.
+- Enemy adaptive AI is not implemented.
+

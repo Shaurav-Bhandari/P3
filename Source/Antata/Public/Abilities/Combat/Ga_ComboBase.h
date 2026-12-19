@@ -76,6 +76,9 @@ public:
 	virtual void OnHitTarget(const FAttackNode& Node, UAbilitySystemComponent* TargetASC, const FHitResult& Hit, float Scale);
  
 	int32 GetCurrentNode() const { return CurrentNode; }
+
+	/** AI-facing wrapper that advances the same combo graph without duplicating its input logic. */
+	UFUNCTION(BlueprintCallable, Category = "Combo") void RequestAdvance();
  
 private:
 	void StartNode(int32 NodeIndex);

@@ -4,7 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "TimeFieldActor.h"
-#include "Abilities/GameplayAbility.h"
+#include "Globals/AntataGameplayAbilityBase.h"
 //#include "Test/TimeFieldActor.h"
 #include "Ga_TimeField.generated.h"
 
@@ -13,10 +13,12 @@
  * The player is never affected by their own field (the field ignores its instigator).
  *
  * Independent of Self Haste: it only owns its field. Cost and cooldown come from the standard ability-asset GEs.
+ * Derives from UAntataGameplayAbilityBase so subclasses can be bound to an input through InputTag.
+ * The cost is committed only after the field exists, so a failed spawn costs nothing.
  * Pressing again while active is ignored; end it with CancelAbility(ies).
  */
 UCLASS(Abstract)
-class ANTATA_API UGa_TimeField : public UGameplayAbility
+class ANTATA_API UGa_TimeField : public UAntataGameplayAbilityBase
 {
 	GENERATED_BODY()
 
@@ -44,6 +46,13 @@ protected:
 	/** Real-time seconds the field lasts. 0 = until the ability is cancelled. */
 	UPROPERTY(EditDefaultsOnly, Category = "Time", meta = (ClampMin = "0.0"))
 	float Duration = 5.f;
+
+	/** True: the field follows the avatar. False: the field stays where it was cast. The caster is never affected either way. */
+	UPROPERTY(EditDefaultsOnly, Category = "Time")
+	bool bAttachToAvatar = true;
+
+	/** Runs once, right after the field exists and the cost has been committed. Subclasses use it to announce the cast. */
+	virtual void OnFieldStarted(ATimeFieldActor* NewField) {}
 
 private:
 	UFUNCTION()

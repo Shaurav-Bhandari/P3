@@ -9,6 +9,12 @@
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 
+namespace
+{
+	/** The field's own timer is only a backstop: it fires a little after the ability's Duration, in case the ability never ends. */
+	constexpr float FieldBackstopSeconds = 0.5f;
+}
+
 
 UGa_TimeField::UGa_TimeField()
 {
@@ -19,12 +25,6 @@ UGa_TimeField::UGa_TimeField()
 
 void UGa_TimeField::ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData)
 {
-	if (!CommitAbility(Handle, ActorInfo, ActivationInfo))
-	{
-		EndAbility(Handle, ActorInfo, ActivationInfo, true, true);
-		return;
-	}
-
 	UWorld* World = GetWorld();
 	AActor* Avatar = GetAvatarActorFromActorInfo();
 	if (!World || !Avatar)
@@ -44,11 +44,26 @@ void UGa_TimeField::ActivateAbility(const FGameplayAbilitySpecHandle Handle, con
 		return;
 	}
 
-	// The ability owns the lifetime (so the field's own Duration stays 0): ending the ability removes the field.
-	NewField->InitField(Avatar, FieldMode, Scale, Radius, /*Duration*/ 0.f);
+	// The ability owns the lifetime: ending the ability removes the field. The field's own Duration is only a backstop,
+	// a little longer than the ability's, so a field can never outlive an ability that failed to end.
+	const float BackstopDuration = Duration > 0.f ? Duration + FieldBackstopSeconds : 0.f;
+	NewField->InitField(Avatar, FieldMode, Scale, Radius, BackstopDuration);
 	NewField->FinishSpawning(SpawnTransform);
-	NewField->AttachToActor(Avatar, FAttachmentTransformRules::SnapToTargetNotIncludingScale);
+	if (bAttachToAvatar)
+	{
+		NewField->AttachToActor(Avatar, FAttachmentTransformRules::SnapToTargetNotIncludingScale);
+	}
 	Field = NewField;
+
+	// Commit only now that the field exists, so a failed spawn can never cost anything.
+	// If the commit fails here, EndAbility removes the field again.
+	if (!CommitAbility(Handle, ActorInfo, ActivationInfo))
+	{
+		EndAbility(Handle, ActorInfo, ActivationInfo, true, true);
+		return;
+	}
+
+	OnFieldStarted(NewField);
 
 	if (Duration > 0.f)
 	{
