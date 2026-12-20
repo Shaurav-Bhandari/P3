@@ -221,6 +221,11 @@ void UCombatBrain::SetTarget(AActor* NewTarget)
 {
 	if (Target.Get() == NewTarget) return;
 	AActor* Old = Target.Get();
+	// Plan tags, pattern history, and the attack token belong to one engagement.
+	// Tear them down before a different target can begin a fresh engagement.
+	ResetEngagement();
+	AbortPattern();
+	if (Director.IsValid()) Director->ReleaseToken(this);
 	Target = NewTarget;
 	TargetASCCache.Reset();
 	bTargetAttacking = false;
@@ -229,11 +234,6 @@ void UCombatBrain::SetTarget(AActor* NewTarget)
 	PendingPulses.Reset();
 	PunishWatches.Reset();
 
-	if (!NewTarget)
-	{
-		AbortPattern();
-		if (Director.IsValid()) Director->ReleaseToken(this);
-	}
 	OnTargetChanged(NewTarget, Old);
 	// BeginEngagement runs from Tick once a live target exists.
 }

@@ -7,6 +7,7 @@
 #include "Camera/CameraComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Globals/AntataGameplayAbilityBase.h"
+#include "Abilities/Movement/MovementTags.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogPlayerState, Log, All);
 
@@ -28,7 +29,6 @@ APlayerCharacter::APlayerCharacter()
 	Move->MaxWalkSpeed = 700.f;
 	Move->MinAnalogWalkSpeed = 20.f;
 	Move->BrakingDecelerationWalking = 2000.f;
-	Move->GetNavAgentPropertiesRef().bCanCrouch = true;
 	
 	//Actual camera setup using spring arms
 	CameraBoom = CreateDefaultSubobject<USpringArmComponent>(TEXT("CameraBoom"));
@@ -57,8 +57,21 @@ void APlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCom
 		EnhancedInputComponent->BindAction(JumpAction, ETriggerEvent::Completed, this, &APlayerCharacter::StopJumping);
 	}
 
-	//if ()
-	if (CrouchAction) EnhancedInputComponent->BindAction(CrouchAction, ETriggerEvent::Started, this, &APlayerCharacter::DoCrouch);
+	// These actions are routed through GAS so movement state tags and ability interactions have one owner.
+	const bool bSprintBoundAsAbility = GameplayAbilityInputBindings.ContainsByPredicate(
+		[this](const FPlayerGameplayAbilityInputBinding& Binding) { return Binding.Action == SprintAction; });
+	const bool bCrouchBoundAsAbility = GameplayAbilityInputBindings.ContainsByPredicate(
+		[this](const FPlayerGameplayAbilityInputBinding& Binding) { return Binding.Action == CrouchAction; });
+	if (SprintAction && !bSprintBoundAsAbility)
+	{
+		EnhancedInputComponent->BindAction(SprintAction, ETriggerEvent::Started, this, &APlayerCharacter::AbilityTagPressed, MovementTags::Ability_Movement_Sprint.GetTag());
+		EnhancedInputComponent->BindAction(SprintAction, ETriggerEvent::Completed, this, &APlayerCharacter::AbilityTagReleased, MovementTags::Ability_Movement_Sprint.GetTag());
+	}
+	if (CrouchAction && !bCrouchBoundAsAbility)
+	{
+		EnhancedInputComponent->BindAction(CrouchAction, ETriggerEvent::Started, this, &APlayerCharacter::AbilityTagPressed, MovementTags::Ability_Movement_Crouch.GetTag());
+		EnhancedInputComponent->BindAction(CrouchAction, ETriggerEvent::Completed, this, &APlayerCharacter::AbilityTagReleased, MovementTags::Ability_Movement_Crouch.GetTag());
+	}
 	if (StrafeAction) EnhancedInputComponent->BindAction(StrafeAction, ETriggerEvent::Started, this, &APlayerCharacter::Strafe);
 	
 	// Gameplay Ability Inputs
@@ -91,12 +104,6 @@ void APlayerCharacter::DoLook(const FInputActionValue& Value)
 	//Axis.X, Axis.Y);
 	AddControllerYawInput(Axis.X);
 	AddControllerPitchInput(Axis.Y);
-}
-
-void APlayerCharacter::DoCrouch()
-{
-	if (bIsCrouched) UnCrouch();
-	else Crouch();
 }
 
 void APlayerCharacter::SetStrafing(bool bNewStrafing)

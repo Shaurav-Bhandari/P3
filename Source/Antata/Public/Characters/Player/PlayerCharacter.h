@@ -147,7 +147,6 @@ protected:
 	void DoLook(const FInputActionValue& Value);
 	//void SprintStarted();
 	//void SprintCompleted();
-	void DoCrouch();
 	void Strafe	();
 	
 	void AbilityTagPressed(FGameplayTag InputTag);

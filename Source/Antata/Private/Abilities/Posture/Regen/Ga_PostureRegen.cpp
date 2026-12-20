@@ -81,7 +81,7 @@ void UGa_PostureRegen::RegenTick()
 	if (ASC->HasMatchingGameplayTag(TAG_State_PostureBroken)) return;
 	
 	//Only the part of this interval that lies AFTER the regen delay counts.
-	const double RegenStart = Set->GetLastPostureDamageTime() * RegenDelay;
+	const double RegenStart = Set->GetLastPostureDamageTime() + RegenDelay;
 	const double Elasped = FMath::Min(SinceLastTick, Now - RegenStart);
 	if (Elasped <= 0.0) return;
 	

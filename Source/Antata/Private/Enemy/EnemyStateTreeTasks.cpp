@@ -5,12 +5,12 @@
 
 namespace
 {
-	UEnemyBrain* BrainOf(AActor* Actor)
+	UEnemyBrain* EnemyBrainOf(AActor* Actor)
 	{
 		return Actor ? Actor->FindComponentByClass<UEnemyBrain>() : nullptr;
 	}
 
-	EStateTreeRunStatus ToStatus(EBrainRun R)
+	EStateTreeRunStatus EnemyToStatus(EBrainRun R)
 	{
 		switch (R)
 		{
@@ -26,14 +26,14 @@ namespace
 void FEnemyEval_Taunt::TreeStart(FStateTreeExecutionContext& Context) const
 {
 	FInstanceDataType& D = Context.GetInstanceData(*this);
-	const UEnemyBrain* Brain = BrainOf(D.Actor);
+	const UEnemyBrain* Brain = EnemyBrainOf(D.Actor);
 	D.bTauntReady = Brain && Brain->WantsToTaunt();
 }
 
 void FEnemyEval_Taunt::Tick(FStateTreeExecutionContext& Context, const float DeltaTime) const
 {
 	FInstanceDataType& D = Context.GetInstanceData(*this);
-	const UEnemyBrain* Brain = BrainOf(D.Actor);
+	const UEnemyBrain* Brain = EnemyBrainOf(D.Actor);
 	D.bTauntReady = Brain && Brain->WantsToTaunt();
 }
 
@@ -42,7 +42,7 @@ void FEnemyEval_Taunt::Tick(FStateTreeExecutionContext& Context, const float Del
 EStateTreeRunStatus FEnemyTask_Taunt::EnterState(FStateTreeExecutionContext& Context, const FStateTreeTransitionResult&) const
 {
 	FInstanceDataType& D = Context.GetInstanceData(*this);
-	UEnemyBrain* Brain = BrainOf(D.Actor);
+	UEnemyBrain* Brain = EnemyBrainOf(D.Actor);
 	if (!Brain) return EStateTreeRunStatus::Failed;
 
 	if (const APawn* Pawn = Cast<APawn>(D.Actor))
@@ -54,11 +54,11 @@ EStateTreeRunStatus FEnemyTask_Taunt::EnterState(FStateTreeExecutionContext& Con
 
 EStateTreeRunStatus FEnemyTask_Taunt::Tick(FStateTreeExecutionContext& Context, const float DeltaTime) const
 {
-	UEnemyBrain* Brain = BrainOf(Context.GetInstanceData(*this).Actor);
-	return Brain ? ToStatus(Brain->TickTaunt(DeltaTime)) : EStateTreeRunStatus::Failed;
+	UEnemyBrain* Brain = EnemyBrainOf(Context.GetInstanceData(*this).Actor);
+	return Brain ? EnemyToStatus(Brain->TickTaunt(DeltaTime)) : EStateTreeRunStatus::Failed;
 }
 
 void FEnemyTask_Taunt::ExitState(FStateTreeExecutionContext& Context, const FStateTreeTransitionResult&) const
 {
-	if (UEnemyBrain* Brain = BrainOf(Context.GetInstanceData(*this).Actor)) Brain->AbortTaunt();
+	if (UEnemyBrain* Brain = EnemyBrainOf(Context.GetInstanceData(*this).Actor)) Brain->AbortTaunt();
 }

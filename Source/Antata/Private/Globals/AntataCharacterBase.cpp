@@ -4,6 +4,7 @@
 #include "Globals/AntataCharacterBase.h"
 
 #include "AbilitySystemComponent.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "Globals/GlobalAttributeSet.h"
 
 AAntataCharacterBase::AAntataCharacterBase()
@@ -12,6 +13,10 @@ AAntataCharacterBase::AAntataCharacterBase()
 	AbilitySystemComponent = CreateDefaultSubobject<UAbilitySystemComponent>(TEXT("AbilitySystemComponent"));
 	
 	Attributes = CreateDefaultSubobject<UGlobalAttributeSet>(TEXT("Attributes"));
+	if (UCharacterMovementComponent* Movement = GetCharacterMovement())
+	{
+		Movement->GetNavAgentPropertiesRef().bCanCrouch = true;
+	}
 }
 
 void AAntataCharacterBase::PossessedBy(AController* NewController)
@@ -21,6 +26,7 @@ void AAntataCharacterBase::PossessedBy(AController* NewController)
 	{
 		AbilitySystemComponent->InitAbilityActorInfo(this, this);
 		InitializeAbilities();
+		BindMovementAttributes();
 	}
 }
 
@@ -77,4 +83,28 @@ void AAntataCharacterBase::InitializeAbilities()
 		}
 	}
 	bAbilitiesInitialized = true;
+}
+
+void AAntataCharacterBase::BindMovementAttributes()
+{
+	if (bMovementAttributesBound || !AbilitySystemComponent) return;
+
+	AbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(UGlobalAttributeSet::GetMoveSpeedAttribute())
+		.AddUObject(this, &AAntataCharacterBase::OnMoveSpeedChanged);
+	bMovementAttributesBound = true;
+	ApplyMoveSpeed(AbilitySystemComponent->GetNumericAttribute(UGlobalAttributeSet::GetMoveSpeedAttribute()));
+}
+
+void AAntataCharacterBase::OnMoveSpeedChanged(const FOnAttributeChangeData& Data)
+{
+	ApplyMoveSpeed(Data.NewValue);
+}
+
+void AAntataCharacterBase::ApplyMoveSpeed(float NewSpeed)
+{
+	if (UCharacterMovementComponent* Movement = GetCharacterMovement())
+	{
+		Movement->MaxWalkSpeed = NewSpeed;
+		Movement->MaxWalkSpeedCrouched = NewSpeed * CrouchSpeedRatio;
+	}
 }

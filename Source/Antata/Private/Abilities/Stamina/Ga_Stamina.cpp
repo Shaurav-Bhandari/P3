@@ -318,7 +318,9 @@ UGa_Stamina* UGa_Stamina::FindManager(const UAbilitySystemComponent* AbilitySyst
 const UGa_Stamina* UGa_Stamina::GetConfig(const UAbilitySystemComponent* AbilitySystemComponent)
 {
 	const UGa_Stamina* Manager = FindManager(AbilitySystemComponent);
-	return Manager ? GetDefault<UGa_Stamina>() : nullptr;
+	// Read the configured ability class defaults, including subclass overrides. If this ASC has no
+	// stamina manager, use the base defaults so the static query/spend API remains safe to call.
+	return Manager ? Manager->GetClass()->GetDefaultObject<UGa_Stamina>() : GetDefault<UGa_Stamina>();
 }
 
 bool UGa_Stamina::HasStamina(const UAbilitySystemComponent* AbilitySystemComponent, float Amount)

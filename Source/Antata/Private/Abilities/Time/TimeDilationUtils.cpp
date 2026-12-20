@@ -29,18 +29,21 @@ void FAttachedTimeDilation::Apply(const AActor* Root, float Scale)
 	}
 
 	TArray<TWeakObjectPtr<AActor>> Now;
+	TSet<const AActor*> CurrentActors;
+	CurrentActors.Reserve(Attached.Num());
 	for (AActor* Actor : Attached)
 	{
 		if (!IsValid(Actor) || HasOwnTimeAuthority(Actor)) continue;
 
 		Actor->CustomTimeDilation = Scale;
 		Now.Add(Actor);
+		CurrentActors.Add(Actor);
 	}
 
 	// Detached since the last Apply: give them their normal time back.
 	for (const TWeakObjectPtr<AActor>& Old : Dilated)
 	{
-		if (AActor* Actor = Old.Get(); Actor && !Now.Contains(Old))
+		if (AActor* Actor = Old.Get(); Actor && !CurrentActors.Contains(Actor))
 		{
 			Actor->CustomTimeDilation = 1.f;
 		}

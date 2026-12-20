@@ -27,7 +27,7 @@ public class Antata : ModuleRules
 			
 		});
 
-		PrivateDependencyModuleNames.AddRange(new string[] { "EnhancedInput", "Imath" });
+		PrivateDependencyModuleNames.AddRange(new string[] { "EnhancedInput", "Imath", "MotionWarping" });
 
 		// Uncomment if you are using Slate UI
 		PrivateDependencyModuleNames.AddRange(new string[] { "Slate", "SlateCore" });

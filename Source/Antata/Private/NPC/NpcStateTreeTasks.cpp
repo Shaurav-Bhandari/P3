@@ -5,12 +5,12 @@
 
 namespace
 {
-	UNpcBrain* BrainOf(AActor* Actor)
+	UNpcBrain* NpcBrainOf(AActor* Actor)
 	{
 		return Actor ? Actor->FindComponentByClass<UNpcBrain>() : nullptr;
 	}
 
-	AAIController* ControllerOf(AActor* Actor)
+	AAIController* NpcControllerOf(AActor* Actor)
 	{
 		const APawn* Pawn = Cast<APawn>(Actor);
 		return Pawn ? Cast<AAIController>(Pawn->GetController()) : nullptr;
@@ -18,7 +18,7 @@ namespace
 
 	void Refresh(FNpcLifeEvalData& D)
 	{
-		const UNpcBrain* Brain = BrainOf(D.Actor);
+		const UNpcBrain* Brain = NpcBrainOf(D.Actor);
 		if (!Brain)
 		{
 			AActor* Keep = D.Actor;
@@ -59,9 +59,9 @@ void FNpcEval_Life::Tick(FStateTreeExecutionContext& Context, const float DeltaT
 EStateTreeRunStatus FNpcTask_GoToActivity::EnterState(FStateTreeExecutionContext& Context, const FStateTreeTransitionResult&) const
 {
 	FInstanceDataType& D = Context.GetInstanceData(*this);
-	const UNpcBrain* Brain = BrainOf(D.Actor);
+	const UNpcBrain* Brain = NpcBrainOf(D.Actor);
 	FVector Dest; float Radius;
-	if (!Brain || !ControllerOf(D.Actor) || !Brain->GetActivityDestination(Dest, Radius)) return EStateTreeRunStatus::Failed;
+	if (!Brain || !NpcControllerOf(D.Actor) || !Brain->GetActivityDestination(Dest, Radius)) return EStateTreeRunStatus::Failed;
 	D.Timer = 0.f;   // repath immediately
 	return EStateTreeRunStatus::Running;
 }
@@ -69,8 +69,8 @@ EStateTreeRunStatus FNpcTask_GoToActivity::EnterState(FStateTreeExecutionContext
 EStateTreeRunStatus FNpcTask_GoToActivity::Tick(FStateTreeExecutionContext& Context, const float DeltaTime) const
 {
 	FInstanceDataType& D = Context.GetInstanceData(*this);
-	const UNpcBrain* Brain = BrainOf(D.Actor);
-	AAIController* AIC = ControllerOf(D.Actor);
+	const UNpcBrain* Brain = NpcBrainOf(D.Actor);
+	AAIController* AIC = NpcControllerOf(D.Actor);
 	FVector Dest; float Radius;
 	if (!Brain || !AIC || !Brain->GetActivityDestination(Dest, Radius)) return EStateTreeRunStatus::Failed;
 
@@ -92,5 +92,5 @@ EStateTreeRunStatus FNpcTask_GoToActivity::Tick(FStateTreeExecutionContext& Cont
 
 void FNpcTask_GoToActivity::ExitState(FStateTreeExecutionContext& Context, const FStateTreeTransitionResult&) const
 {
-	if (AAIController* AIC = ControllerOf(Context.GetInstanceData(*this).Actor)) AIC->StopMovement();
+	if (AAIController* AIC = NpcControllerOf(Context.GetInstanceData(*this).Actor)) AIC->StopMovement();
 }

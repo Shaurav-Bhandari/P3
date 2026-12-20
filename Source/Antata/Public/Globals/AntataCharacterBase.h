@@ -14,6 +14,7 @@ class UGameplayAbility;
 class UInputAction;
 class UInputMappingContext;
 class UGameplayEffect;
+struct FOnAttributeChangeData;
 
 UCLASS()
 class ANTATA_API AAntataCharacterBase : public ACharacter, public IAbilitySystemInterface
@@ -24,6 +25,10 @@ private:
 	bool bAbilitiesInitialized = false;
 	void AbilityPressed(int32 InputID);
 	void AbilityReleased(int32 InputID);
+	bool bMovementAttributesBound = false;
+	void BindMovementAttributes();
+	void OnMoveSpeedChanged(const FOnAttributeChangeData& Data);
+	void ApplyMoveSpeed(float NewSpeed);
 
 
 public:
@@ -59,6 +64,10 @@ protected:
 	//virtual void BeginPlay() override;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "GAS") TObjectPtr<UAbilitySystemComponent> AbilitySystemComponent;
 	UPROPERTY() TObjectPtr<UGlobalAttributeSet> Attributes;
+
+	/** Crouched walk speed as a fraction of the MoveSpeed attribute. */
+	UPROPERTY(EditDefaultsOnly, Category = "Movement", meta = (ClampMin = "0.05", ClampMax = "1.0"))
+	float CrouchSpeedRatio = 0.5f;
 	
 	//Grant Abilities using this function
 	void InitializeAbilities();
