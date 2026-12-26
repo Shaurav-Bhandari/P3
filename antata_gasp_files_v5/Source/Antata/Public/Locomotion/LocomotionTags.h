@@ -1,0 +1,33 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "NativeGameplayTags.h"
+
+/** Tags the Anim Blueprint / Choosers read to swap animations. Published by UAntataLocomotionComponent. */
+namespace LocomotionTags
+{
+	ANTATA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Anim_Gait_Walk);
+	ANTATA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Anim_Gait_Run);
+	ANTATA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Anim_Gait_Sprint);
+
+	ANTATA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Anim_Stance_Stand);
+	ANTATA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Anim_Stance_Crouch);
+
+	ANTATA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Anim_Movement_Idle);
+	ANTATA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Anim_Movement_Moving);
+	ANTATA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Anim_Movement_InAir);
+
+	ANTATA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Anim_Rotation_Orient);
+	ANTATA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Anim_Rotation_Strafe);
+
+	ANTATA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Anim_Condition_Normal);
+	ANTATA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Anim_Condition_Exhausted);
+	ANTATA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Anim_Condition_Staggered);
+
+	ANTATA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Anim_Action_Vault);
+	ANTATA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Anim_Action_MantleLow);
+	ANTATA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Anim_Action_MantleHigh);
+
+	ANTATA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Anim_Set_Default);
+	ANTATA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Anim_Set_Combat);
+}

@@ -14,7 +14,7 @@ class UGameplayAbility;
 class UInputAction;
 class UInputMappingContext;
 class UGameplayEffect;
-struct FOnAttributeChangeData;
+class UAntataLocomotionComponent;
 
 UCLASS()
 class ANTATA_API AAntataCharacterBase : public ACharacter, public IAbilitySystemInterface
@@ -25,10 +25,6 @@ private:
 	bool bAbilitiesInitialized = false;
 	void AbilityPressed(int32 InputID);
 	void AbilityReleased(int32 InputID);
-	bool bMovementAttributesBound = false;
-	void BindMovementAttributes();
-	void OnMoveSpeedChanged(const FOnAttributeChangeData& Data);
-	void ApplyMoveSpeed(float NewSpeed);
 
 
 public:
@@ -42,6 +38,7 @@ public:
 		return AbilitySystemComponent;
 	};
 	virtual void PossessedBy(AController* NewController) override;
+	virtual void UnPossessed() override;
 
 	//Startup config
 	// Ability(es) granted to player during startup
@@ -60,17 +57,16 @@ public:
 	
 	
 protected:
-	// Called when the game starts or when spawned
-	//virtual void BeginPlay() override;
+	/** Initializes ASC actor info and startup abilities/effects for pawns before or after possession. */
+	virtual void BeginPlay() override;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "GAS") TObjectPtr<UAbilitySystemComponent> AbilitySystemComponent;
 	UPROPERTY() TObjectPtr<UGlobalAttributeSet> Attributes;
-
-	/** Crouched walk speed as a fraction of the MoveSpeed attribute. */
-	UPROPERTY(EditDefaultsOnly, Category = "Movement", meta = (ClampMin = "0.05", ClampMax = "1.0"))
-	float CrouchSpeedRatio = 0.5f;
+	/** Drives CharacterMovement from gait/state tags and publishes Anim.* tags for animation/chooser consumers. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Movement") TObjectPtr<UAntataLocomotionComponent> Locomotion;
 	
 	//Grant Abilities using this function
 	void InitializeAbilities();
+	void InitializeAbilitySystem();
 	/*
 	//Input Mappings
 	UPROPERTY(EditDefaultsOnly, Category="Input")

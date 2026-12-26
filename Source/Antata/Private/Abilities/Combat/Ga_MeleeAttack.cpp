@@ -4,6 +4,8 @@
 #include "Abilities/Combat/Ga_MeleeAttack.h"
 
 #include "Abilities/Combat/CoreCombatTags.h"
+#include "Abilities/Counter/CounterTags.h"
+#include "Abilities/Posture/PostureTags.h"
 
 UGa_MeleeAttack::UGa_MeleeAttack()
 {
@@ -13,5 +15,6 @@ UGa_MeleeAttack::UGa_MeleeAttack()
 	// Light pressed inside a heavy/air combo window takes over from it.
 	CancelOnEntry.AddTag(TAG_Ability_Attack_Heavy);
 	CancelOnEntry.AddTag(TAG_Ability_Attack_Air);
-
+	CancelOnEntry.AddTag(TAG_Ability_Block);
+	CancelOnEntry.AddTag(TAG_Ability_Counter);
 }

@@ -8,6 +8,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Globals/AntataGameplayAbilityBase.h"
 #include "Abilities/Movement/MovementTags.h"
+#include "Locomotion/AntataLocomotionComponent.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogPlayerState, Log, All);
 
@@ -19,16 +20,6 @@ APlayerCharacter::APlayerCharacter()
 	bUseControllerRotationPitch = false;
 	bUseControllerRotationYaw = false;
 	bUseControllerRotationRoll = false;
-	
-	//Set some default Movement setups
-	UCharacterMovementComponent* Move = GetCharacterMovement();
-	Move->bOrientRotationToMovement = true;
-	Move->RotationRate = FRotator(0.f, 540.f, 0.f);
-	Move->JumpZVelocity = 600.f;
-	Move->AirControl = 0.1f;
-	Move->MaxWalkSpeed = 700.f;
-	Move->MinAnalogWalkSpeed = 20.f;
-	Move->BrakingDecelerationWalking = 2000.f;
 	
 	//Actual camera setup using spring arms
 	CameraBoom = CreateDefaultSubobject<USpringArmComponent>(TEXT("CameraBoom"));
@@ -109,12 +100,20 @@ void APlayerCharacter::DoLook(const FInputActionValue& Value)
 void APlayerCharacter::SetStrafing(bool bNewStrafing)
 {
 	bIsStrafing = bNewStrafing;
-	bUseControllerRotationYaw = bNewStrafing;
-	if (UCharacterMovementComponent* Movement =
-			GetCharacterMovement())
+	if (UAntataLocomotionComponent* Movement = FindComponentByClass<UAntataLocomotionComponent>())
 	{
-		Movement->bOrientRotationToMovement = !bNewStrafing;
-	}}
+		Movement->SetStrafing(bNewStrafing);
+	}
+}
+
+bool APlayerCharacter::IsStrafing() const
+{
+	if (const UAntataLocomotionComponent* Movement = FindComponentByClass<UAntataLocomotionComponent>())
+	{
+		return Movement->IsStrafing();
+	}
+	return bIsStrafing;
+}
 
 
 
@@ -152,6 +151,7 @@ void APlayerCharacter::AbilityTagPressed(FGameplayTag InputTag)
 void APlayerCharacter::AbilityTagReleased(FGameplayTag InputTag)
 {
 	if (!AbilitySystemComponent || !InputTag.IsValid()) return;
+	const bool bHoldInput = IsHoldInput(InputTag);
  
 	for (FGameplayAbilitySpec& Spec : AbilitySystemComponent->GetActivatableAbilities())
 	{
@@ -160,11 +160,40 @@ void APlayerCharacter::AbilityTagReleased(FGameplayTag InputTag)
  
 		AbilitySystemComponent->AbilitySpecInputReleased(Spec);
 	}
+	if (bHoldInput)
+	{
+		InputBuffer.RemoveAll([this, &InputTag](const FBufferedInput& Buffered)
+		{
+			return InputRules.IsValidIndex(Buffered.RuleIndex) && InputRules[Buffered.RuleIndex].InputTag.MatchesTagExact(InputTag);
+		});
+	}
 }
 
 void APlayerCharacter::Strafe()
 {
-	SetStrafing(!bIsStrafing);
+	SetStrafing(!IsStrafing());
+}
+
+bool APlayerCharacter::IsHoldInput(const FGameplayTag& InputTag) const
+{
+	if (!AbilitySystemComponent) return false;
+	for (const FGameplayAbilitySpec& Spec : AbilitySystemComponent->GetActivatableAbilities())
+	{
+		const UAntataGameplayAbilityBase* Ability = Cast<UAntataGameplayAbilityBase>(Spec.Ability);
+		if (Ability && Ability->InputTag.MatchesTagExact(InputTag) && Ability->IsHoldInput()) return true;
+	}
+	return false;
+}
+
+bool APlayerCharacter::IsToggleInput(const FGameplayTag& InputTag) const
+{
+	if (!AbilitySystemComponent) return false;
+	for (const FGameplayAbilitySpec& Spec : AbilitySystemComponent->GetActivatableAbilities())
+	{
+		const UAntataGameplayAbilityBase* Ability = Cast<UAntataGameplayAbilityBase>(Spec.Ability);
+		if (Ability && Ability->InputTag.MatchesTagExact(InputTag) && Ability->IsToggleInput()) return true;
+	}
+	return false;
 }
 
 EPlayerLocomotionState APlayerCharacter::EvaluateState() const
@@ -188,14 +217,14 @@ void APlayerCharacter::Tick(float DeltaTime)
 	}
  
 	const EPlayerLocomotionState NewState = EvaluateState();
-	if (NewState == CurrentState && bIsStrafing == bLastLoggedStrafing) return;
+	if (NewState == CurrentState && IsStrafing() == bLastLoggedStrafing) return;
  
 	CurrentState = NewState;
-	bLastLoggedStrafing = bIsStrafing;
+	bLastLoggedStrafing = IsStrafing();
  
 	UE_LOG(LogPlayerState, Log, TEXT("State: %s%s"),
 		*StaticEnum<EPlayerLocomotionState>()->GetNameStringByValue(static_cast<int64>(CurrentState)),
-		bIsStrafing ? TEXT(" | Strafing") : TEXT(""));
+		IsStrafing() ? TEXT(" | Strafing") : TEXT(""));
 }
 
 //Input priority
@@ -316,11 +345,16 @@ void APlayerCharacter::EnqueueInput(int32 RuleIndex)
  
 	const double Now = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0;
  
-	for (FBufferedInput& Existing : InputBuffer)
+	for (int32 Index = 0; Index < InputBuffer.Num(); ++Index)
 	{
-		if (Existing.RuleIndex == RuleIndex)
+		if (InputBuffer[Index].RuleIndex == RuleIndex)
 		{
-			Existing.Time = Now; // the same press again just refreshes the window
+			if (IsToggleInput(InputRules[RuleIndex].InputTag))
+			{
+				InputBuffer.RemoveAt(Index);
+				return;
+			}
+			InputBuffer[Index].Time = Now; // the same press again just refreshes the window
 			return;
 		}
 	}

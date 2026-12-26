@@ -1,5 +1,6 @@
 #include "NPC/NpcStateTreeTasks.h"
 #include "NPC/NpcBrain.h"
+#include "Locomotion/AntataLocomotionComponent.h"
 #include "AIController.h"
 #include "GameFramework/Pawn.h"
 
@@ -62,6 +63,10 @@ EStateTreeRunStatus FNpcTask_GoToActivity::EnterState(FStateTreeExecutionContext
 	const UNpcBrain* Brain = NpcBrainOf(D.Actor);
 	FVector Dest; float Radius;
 	if (!Brain || !NpcControllerOf(D.Actor) || !Brain->GetActivityDestination(Dest, Radius)) return EStateTreeRunStatus::Failed;
+	if (UAntataLocomotionComponent* Locomotion = D.Actor->FindComponentByClass<UAntataLocomotionComponent>())
+	{
+		Locomotion->SetGaitOverride(Brain, EAntataGait::Walk);
+	}
 	D.Timer = 0.f;   // repath immediately
 	return EStateTreeRunStatus::Running;
 }
@@ -92,5 +97,10 @@ EStateTreeRunStatus FNpcTask_GoToActivity::Tick(FStateTreeExecutionContext& Cont
 
 void FNpcTask_GoToActivity::ExitState(FStateTreeExecutionContext& Context, const FStateTreeTransitionResult&) const
 {
-	if (AAIController* AIC = NpcControllerOf(Context.GetInstanceData(*this).Actor)) AIC->StopMovement();
+	AActor* Actor = Context.GetInstanceData(*this).Actor;
+	if (AAIController* AIC = NpcControllerOf(Actor)) AIC->StopMovement();
+	if (UAntataLocomotionComponent* Locomotion = Actor ? Actor->FindComponentByClass<UAntataLocomotionComponent>() : nullptr)
+	{
+		Locomotion->ClearGaitOverride(NpcBrainOf(Actor));
+	}
 }

@@ -28,6 +28,7 @@ UGa_PostureBreak::UGa_PostureBreak()
 	CancelAbilitiesWithTag.AddTag(TAG_Ability_Attack);
 	CancelAbilitiesWithTag.AddTag(TAG_Ability_Block);
 	CancelAbilitiesWithTag.AddTag(TAG_Ability_Deathblow);
+	CancelAbilitiesWithTag.AddTag(TAG_Ability_StaggerBlow);
 	//CancelAbilitiesWithTag.AddTag(TAG_Ability_Counter);
 
 	FAbilityTriggerData Trigger;

@@ -51,6 +51,8 @@ public:
 	 
 	UPROPERTY(BlueprintReadOnly, Category = "Attributes")
 	FGameplayAttributeData MoveSpeed;
+	/** MoveSpeed without buffs/slows; locomotion gait speeds scale relative to this value. */
+	static constexpr float DefaultMoveSpeed = 300.f;
 	ATTRIBUTE_ACCESSORS(UGlobalAttributeSet, MoveSpeed)
 
 	

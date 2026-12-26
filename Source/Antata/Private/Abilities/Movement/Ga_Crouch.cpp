@@ -14,6 +14,7 @@ UGa_Crouch::UGa_Crouch()
 	ActivationOwnedTags.AddTag(MovementTags::State_Movement_Crouching);
 	ActivationBlockedTags.AddTag(MovementTags::State_Movement_Parkour);
 	CancelAbilitiesWithTag.AddTag(MovementTags::Ability_Movement_Sprint);
+	InputTag = MovementTags::Ability_Movement_Crouch;
 }
 
 bool UGa_Crouch::CanActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,

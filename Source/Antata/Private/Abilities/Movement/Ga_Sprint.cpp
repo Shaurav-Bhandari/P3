@@ -1,12 +1,14 @@
 #include "Abilities/Movement/Ga_Sprint.h"
 
 #include "AbilitySystemComponent.h"
-#include "Abilities/Movement/Ge_Movement.h"
 #include "Abilities/Movement/MovementTags.h"
 #include "Abilities/Stamina/Ga_Stamina.h"
+#include "Abilities/Stamina/CoreStaminaTags.h"
+#include "Abilities/Posture/PostureTags.h"
 #include "Engine/World.h"
 #include "GameFramework/Character.h"
 #include "Globals/GlobalAttributeSet.h"
+#include "Locomotion/AntataLocomotionComponent.h"
 #include "TimerManager.h"
 
 UGa_Sprint::UGa_Sprint()
@@ -17,7 +19,8 @@ UGa_Sprint::UGa_Sprint()
 
 	ActivationOwnedTags.AddTag(MovementTags::State_Movement_Sprinting);
 	CancelAbilitiesWithTag.AddTag(MovementTags::Ability_Movement_Crouch);
-	SpeedEffect = UGe_MoveSpeedMultiplier::StaticClass();
+	ActivationBlockedTags.AddTag(CoreStaminaTags::State_Exhausted.GetTag());
+	InputTag = MovementTags::Ability_Movement_Sprint;
 }
 
 bool UGa_Sprint::CanActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
@@ -26,28 +29,19 @@ bool UGa_Sprint::CanActivateAbility(const FGameplayAbilitySpecHandle Handle, con
 	if (!Super::CanActivateAbility(Handle, ActorInfo, SourceTags, TargetTags, OptionalRelevantTags)) return false;
 
 	const UAbilitySystemComponent* ASC = ActorInfo ? ActorInfo->AbilitySystemComponent.Get() : nullptr;
-	return ASC && Cast<ACharacter>(ActorInfo->AvatarActor.Get())
-		&& ASC->GetNumericAttribute(UGlobalAttributeSet::GetStaminaAttribute()) >= MinStaminaToStart;
+	const ACharacter* Character = ASC ? Cast<ACharacter>(ActorInfo->AvatarActor.Get()) : nullptr;
+	if (!Character) return false;
+	if (const UAntataLocomotionComponent* Locomotion = Character->FindComponentByClass<UAntataLocomotionComponent>())
+	{
+		if (!Locomotion->HasStandingRoom()) return false;
+	}
+	return UGa_Stamina::GetSpendableStamina(ASC, false) >= MinStaminaToStart;
 }
 
 void UGa_Sprint::ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
 	const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData)
 {
 	if (!CommitAbility(Handle, ActorInfo, ActivationInfo))
-	{
-		EndAbility(Handle, ActorInfo, ActivationInfo, true, true);
-		return;
-	}
-
-	FGameplayEffectSpecHandle SpeedSpec = MakeOutgoingGameplayEffectSpec(SpeedEffect, GetAbilityLevel());
-	if (!SpeedSpec.IsValid())
-	{
-		EndAbility(Handle, ActorInfo, ActivationInfo, true, true);
-		return;
-	}
-	SpeedSpec.Data->SetSetByCallerMagnitude(MovementTags::Data_MoveSpeedMultiplier, SpeedMultiplier);
-	SpeedEffectHandle = ApplyGameplayEffectSpecToOwner(Handle, ActorInfo, ActivationInfo, SpeedSpec);
-	if (!SpeedEffectHandle.IsValid())
 	{
 		EndAbility(Handle, ActorInfo, ActivationInfo, true, true);
 		return;
@@ -68,14 +62,6 @@ void UGa_Sprint::EndAbility(const FGameplayAbilitySpecHandle Handle, const FGame
 	const FGameplayAbilityActivationInfo ActivationInfo, bool bReplicateEndAbility, bool bWasCancelled)
 {
 	if (UWorld* World = GetWorld()) World->GetTimerManager().ClearTimer(TickHandle);
-	if (SpeedEffectHandle.IsValid())
-	{
-		if (UAbilitySystemComponent* ASC = ActorInfo ? ActorInfo->AbilitySystemComponent.Get() : nullptr)
-		{
-			ASC->RemoveActiveGameplayEffect(SpeedEffectHandle);
-		}
-		SpeedEffectHandle.Invalidate();
-	}
 	Super::EndAbility(Handle, ActorInfo, ActivationInfo, bReplicateEndAbility, bWasCancelled);
 }
 
@@ -99,6 +85,11 @@ void UGa_Sprint::TickSprint()
 	UAbilitySystemComponent* ASC = Info ? Info->AbilitySystemComponent.Get() : nullptr;
 	ACharacter* Character = Info ? Cast<ACharacter>(Info->AvatarActor.Get()) : nullptr;
 	if (!ASC || !Character)
+	{
+		EndSprint();
+		return;
+	}
+	if (UGa_Stamina::IsExhausted(ASC) || ASC->HasMatchingGameplayTag(TAG_State_PostureBroken) || Character->bIsCrouched)
 	{
 		EndSprint();
 		return;

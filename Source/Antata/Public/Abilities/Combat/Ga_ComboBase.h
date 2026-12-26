@@ -9,6 +9,7 @@
 #include "Globals/AntataAbilitySystemGlobals.h"
 #include "Abilities/Stamina/Ga_Stamina.h"
 #include "Globals/AntataGameplayAbilityBase.h"
+#include "Abilities/Posture/PostureCombatLibrary.h"
 #include "Ga_ComboBase.generated.h"
 
 
@@ -17,6 +18,7 @@ class UAbilityTask_PlayMontageAndWait;
 class UAnimMontage;
 class UGameplayEffect;
 class UAbilitySystemComponent;
+
 /**
  * Data-driven attack sequence. One activation = one chain.
  * - Plays nodes from a UAttackSetData; the same attack input chains to the next node.
@@ -74,7 +76,8 @@ public:
 	virtual void OnNodeStarted(int32 NodeIndex, const FAttackNode& Node) {}
 	/** Server only. Default: applies damage GE (SetByCaller Data.Damage) + node OnHitEffects. */
 	virtual void OnHitTarget(const FAttackNode& Node, UAbilitySystemComponent* TargetASC, const FHitResult& Hit, float Scale);
- 
+	virtual UAttackSetData* ResolveAttackSet(const FGameplayAbilityActorInfo* ActorInfo) const;
+
 	int32 GetCurrentNode() const { return CurrentNode; }
 
 	/** AI-facing wrapper that advances the same combo graph without duplicating its input logic. */
@@ -107,4 +110,7 @@ private:
 	UPROPERTY() TObjectPtr<UAbilityTask_PlayMontageAndWait> MontageTask;
 	UPROPERTY() TObjectPtr<UAnimMontage> Current_Montage;
 
+	UPROPERTY(EditDefaultsOnly, Category = "Combo|Equipment") bool bUseLoadoutAttackSet = false;
+	UPROPERTY(EditDefaultsOnly, Category = "Combat|Posture") FPostureRules PostureRules;
+	UPROPERTY(Transient) TObjectPtr<UAttackSetData> ActiveAttackSet;
 };

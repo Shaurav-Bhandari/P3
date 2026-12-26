@@ -63,7 +63,8 @@ protected:
 private:
 	bool FindTraversal(const ACharacter* Character, FParkourPlan& OutPlan) const;
 	bool FindVaultLanding(const ACharacter* Character, const FVector& Edge, const FVector& Into, float FeetZ, FVector& OutLand) const;
-	bool HasRoomForCapsule(const ACharacter* Character, const FVector& FeetLocation) const;
+	bool HasRoomForCapsule(const ACharacter* Character, const FVector& FeetLocation, bool bStandingHeight = true) const;
+	void ResolveEmbeddedCapsule(ACharacter* Character, bool bAborted) const;
 	UAnimMontage* GetMontageFor(EParkourAction Action) const;
 	void RestoreMovement(ACharacter* Character);
 	UFUNCTION() void OnMontageFinished();
@@ -71,4 +72,5 @@ private:
 
 	FParkourPlan ActivePlan;
 	bool bMovementOverridden = false;
+	FVector StartFeet = FVector::ZeroVector;
 };

@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "GameplayEffectTypes.h"
 #include "Engine/DataAsset.h"
+#include "Abilities/Combat/AttackClassification.h"
 #include "AttackSetData.generated.h"
 
 /**
@@ -56,6 +57,8 @@ struct ANTATA_API FAttackNode
 	// Numbers:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Damage = 10.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) float StaminaCost = 10.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float PostureDamage = 20.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) EAttackClass AttackClass = EAttackClass::Normal;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) FAttackTrace Trace;
 	
 	//Effects
@@ -72,6 +75,7 @@ struct ANTATA_API FAttackNode
 	
 	// Graph
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<FComboLinks> Links;
+
 };
 
 

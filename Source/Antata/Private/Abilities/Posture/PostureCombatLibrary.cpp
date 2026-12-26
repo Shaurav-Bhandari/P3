@@ -10,6 +10,7 @@
 #include "GameplayEffectTypes.h"
 #include "Abilities/Counter/CounterTags.h"
 #include "Abilities/Counter/Ga_AttackCounter.h"
+#include "Abilities/Equipment/CombatLoadoutComponent.h"
 
 namespace
 {
@@ -69,6 +70,12 @@ namespace
 		Payload.Target = Target->GetAvatarActor();
 		Target->HandleGameplayEvent(Tag, &Payload);
 		Source->HandleGameplayEvent(Tag, &Payload);
+	}
+
+	UCombatLoadoutComponent* FindLoadout(const UAbilitySystemComponent* ASC)
+	{
+		AActor* Avatar = ASC ? ASC->GetAvatarActor() : nullptr;
+		return Avatar ? Avatar->FindComponentByClass<UCombatLoadoutComponent>() : nullptr;
 	}
 }
 
@@ -140,11 +147,21 @@ FPostureHitResult UPostureCombatLibrary::ProcessHit(UAbilitySystemComponent* Sou
 		}
 	}
 
-	// Decide the outcome ONCE, before any posture is applied. Applying posture can break the defender (or the attacker),
-	// which cancels guards and attacks synchronously; the decision below must not depend on that.
+	FPostureRules DefenseRules = Rules;
+	UCombatLoadoutComponent* DefenderLoadout = FindLoadout(Target);
+	if (DefenderLoadout)
+	{
+		const FCombatDefenseSource& DefenseSource = DefenderLoadout->GetActiveDefenseSource();
+		if (DefenseSource.IsValid())
+		{
+			DefenseSource.Config->Tuning.ApplyTo(DefenseRules);
+		}
+	}
+
+	// Decide the outcome ONCE, before any posture is applied.
 	const bool bDeflecting = Target->HasMatchingGameplayTag(TAG_State_Deflecting);
 	const bool bBlocking = bDeflecting || Target->HasMatchingGameplayTag(TAG_State_Blocking);
-	const bool bGuarded = bBlocking && IsInGuardArc(Source, Target, Rules.GuardHalfAngle);
+	const bool bGuarded = bBlocking && IsInGuardArc(Source, Target, DefenseRules.GuardHalfAngle);
 
 	if (bGuarded && bDeflecting)
 	{
@@ -152,22 +169,23 @@ FPostureHitResult UPostureCombatLibrary::ProcessHit(UAbilitySystemComponent* Sou
 		Result.HealthDamage = 0.f;
 		Result.bApplyOnHitEffects = false;
 
-		// Attacker penalty first and unconditionally (floored): it must not depend on how the defender's side resolves.
-		if (Rules.DeflectAttackerPostureScale > 0.f)
+		if (DefenseRules.DeflectAttackerPostureScale > 0.f)
 		{
-			const float AttackerPenalty = FMath::Max(PostureDamage * Rules.DeflectAttackerPostureScale, Rules.MinDeflectAttackerPosture);
+			const float AttackerPenalty = FMath::Max(PostureDamage * DefenseRules.DeflectAttackerPostureScale, DefenseRules.MinDeflectAttackerPosture);
 			ApplyPostureDamage(Target, Source, AttackerPenalty);
 		}
-		ApplyPostureDamage(Source, Target, PostureDamage * Rules.DeflectDefenderPostureScale);
+		ApplyPostureDamage(Source, Target, PostureDamage * DefenseRules.DeflectDefenderPostureScale);
 		SendPostureEvent(Source, Target, TAG_Event_Posture_Deflected);
+		if (DefenderLoadout) DefenderLoadout->NotifyDefenseOutcome(Result.Outcome, Source->GetAvatarActor());
 	}
 	else if (bGuarded)
 	{
 		Result.Outcome = EPostureHitOutcome::Blocked;
-		Result.HealthDamage = HealthDamage * Rules.BlockHealthScale;
+		Result.HealthDamage = HealthDamage * DefenseRules.BlockHealthScale;
 		Result.bApplyOnHitEffects = false;
-		ApplyPostureDamage(Source, Target, PostureDamage * Rules.BlockPostureScale);
+		ApplyPostureDamage(Source, Target, PostureDamage * DefenseRules.BlockPostureScale);
 		SendPostureEvent(Source, Target, TAG_Event_Posture_Blocked);
+		if (DefenderLoadout) DefenderLoadout->NotifyDefenseOutcome(Result.Outcome, Source->GetAvatarActor());
 	}
 	else
 	{

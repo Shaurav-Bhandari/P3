@@ -15,7 +15,7 @@ UGlobalAttributeSet::UGlobalAttributeSet()
 	InitStaminaRegenRate(15.f);
 	InitStamina(100.f);
 	InitPendingDamage(0.f);
-	InitMoveSpeed(300.f);
+	InitMoveSpeed(DefaultMoveSpeed);
 	InitArmor(0.f);
 	InitDamageTakenMultiplier(1.f);
 	InitAttackPower(1.f);

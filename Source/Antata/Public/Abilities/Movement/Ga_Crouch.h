@@ -13,6 +13,8 @@ class ANTATA_API UGa_Crouch : public UAntataGameplayAbilityBase
 	GENERATED_BODY()
 public:
 	UGa_Crouch();
+	virtual bool IsHoldInput() const override { return !bToggle; }
+	virtual bool IsToggleInput() const override { return bToggle; }
 	virtual bool CanActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
 		const FGameplayTagContainer* SourceTags = nullptr, const FGameplayTagContainer* TargetTags = nullptr,
 		FGameplayTagContainer* OptionalRelevantTags = nullptr) const override;

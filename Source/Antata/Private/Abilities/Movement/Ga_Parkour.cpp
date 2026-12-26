@@ -2,13 +2,18 @@
 
 #include "Abilities/Movement/MovementTags.h"
 #include "Abilities/Tasks/AbilityTask_PlayMontageAndWait.h"
+#include "AbilitySystemComponent.h"
+#include "AbilitySystemGlobals.h"
 #include "Animation/AnimMontage.h"
 #include "Components/CapsuleComponent.h"
 #include "DrawDebugHelpers.h"
 #include "Engine/World.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "Locomotion/AntataLocomotionComponent.h"
+#include "Locomotion/LocomotionTags.h"
 #include "MotionWarpingComponent.h"
+#include "TimerManager.h"
 
 namespace
 {
@@ -22,6 +27,53 @@ namespace
 	constexpr float DebugTime = 2.f;
 }
 
+namespace
+{
+	FCollisionShape RecoveryShape(const UCapsuleComponent* Capsule)
+	{
+		return FCollisionShape::MakeCapsule(Capsule->GetScaledCapsuleRadius() - 1.f, Capsule->GetScaledCapsuleHalfHeight() - 1.f);
+	}
+
+	bool IsClearSpot(const ACharacter* Character, const FVector& Center)
+	{
+		const UCapsuleComponent* Capsule = Character->GetCapsuleComponent();
+		return !Character->GetWorld()->OverlapBlockingTestByChannel(Center, FQuat::Identity, Capsule->GetCollisionObjectType(),
+			RecoveryShape(Capsule), FCollisionQueryParams(SCENE_QUERY_STAT(ParkourRecover), false, Character),
+			FCollisionResponseParams(Capsule->GetCollisionResponseToChannels()));
+	}
+
+	void RestoreCollisionWhenClear(ACharacter* Character, TWeakObjectPtr<UPrimitiveComponent> Obstacle, FVector Fallback, int32 Attempt)
+	{
+		UPrimitiveComponent* Component = Obstacle.Get();
+		if (!Character || !Component) return;
+		UCapsuleComponent* Capsule = Character->GetCapsuleComponent();
+		const UAbilitySystemComponent* ASC = UAbilitySystemGlobals::GetAbilitySystemComponentFromActor(Character);
+		const bool bBusy = Attempt > 0 && ASC && ASC->HasMatchingGameplayTag(MovementTags::State_Movement_Parkour.GetTag());
+		if (!bBusy)
+		{
+			const auto IsEmbedded = [&]() { return Component->OverlapComponent(Character->GetActorLocation(), FQuat::Identity, RecoveryShape(Capsule)); };
+			if (Attempt > 0 && Attempt % 20 == 0 && IsEmbedded())
+			{
+				Capsule->IgnoreComponentWhenMoving(Component, false);
+				FVector Spot = Character->GetActorLocation();
+				const bool bNearby = Character->GetWorld()->FindTeleportSpot(Character, Spot, Character->GetActorRotation()) && IsClearSpot(Character, Spot);
+				if (bNearby || IsClearSpot(Character, Fallback))
+				{
+					Character->SetActorLocation(bNearby ? Spot : Fallback, false, nullptr, ETeleportType::TeleportPhysics);
+					Character->GetCharacterMovement()->StopMovementImmediately();
+				}
+			}
+			const bool bEmbedded = IsEmbedded();
+			Capsule->IgnoreComponentWhenMoving(Component, bEmbedded);
+			if (!bEmbedded) return;
+		}
+		const int32 NextAttempt = bBusy ? Attempt : Attempt + 1;
+		FTimerHandle RetryHandle;
+		Character->GetWorldTimerManager().SetTimer(RetryHandle, FTimerDelegate::CreateWeakLambda(Character,
+			[Character, Obstacle, Fallback, NextAttempt]() { RestoreCollisionWhenClear(Character, Obstacle, Fallback, NextAttempt); }), 0.1f, false);
+	}
+}
+
 UGa_Parkour::UGa_Parkour()
 {
 	FGameplayTagContainer AssetTags;
@@ -30,6 +82,7 @@ UGa_Parkour::UGa_Parkour()
 	ActivationOwnedTags.AddTag(MovementTags::State_Movement_Parkour);
 	CancelAbilitiesWithTag.AddTag(MovementTags::Ability_Movement_Crouch);
 	BlockAbilitiesWithTag.AddTag(MovementTags::Ability_Movement_Crouch);
+	InputTag = MovementTags::Ability_Movement_Parkour;
 }
 
 bool UGa_Parkour::CanActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
@@ -56,20 +109,27 @@ void UGa_Parkour::ActivateAbility(const FGameplayAbilitySpecHandle Handle, const
 	}
 
 	ActivePlan = Plan;
+	StartFeet = Character->GetActorLocation() - FVector(0.f, 0.f, Character->GetCapsuleComponent()->GetScaledCapsuleHalfHeight());
 	Warping->AddOrUpdateWarpTargetFromLocationAndRotation(EdgeWarpTarget, Plan.EdgeLocation, Plan.Facing);
 	Warping->AddOrUpdateWarpTargetFromLocationAndRotation(LandWarpTarget, Plan.LandLocation, Plan.Facing);
 	Character->GetCharacterMovement()->SetMovementMode(MOVE_Flying);
 	if (UPrimitiveComponent* Obstacle = Plan.Obstacle.Get()) Character->GetCapsuleComponent()->IgnoreComponentWhenMoving(Obstacle, true);
 	bMovementOverridden = true;
+	if (UAntataLocomotionComponent* Locomotion = Character->FindComponentByClass<UAntataLocomotionComponent>())
+	{
+		const FGameplayTag ActionTag = Plan.Action == EParkourAction::Vault ? LocomotionTags::Anim_Action_Vault.GetTag()
+			: Plan.Action == EParkourAction::LowMantle ? LocomotionTags::Anim_Action_MantleLow.GetTag()
+			: LocomotionTags::Anim_Action_MantleHigh.GetTag();
+		Locomotion->SetActionTag(this, ActionTag);
+	}
 
 	UAbilityTask_PlayMontageAndWait* Task = UAbilityTask_PlayMontageAndWait::CreatePlayMontageAndWaitProxy(
-		this, NAME_None, Montage, 1.f, NAME_None, true);
+		this, NAME_None, Montage, 1.f, NAME_None, true, 1.f, 0.f, true);
 	if (!Task)
 	{
 		EndAbility(Handle, ActorInfo, ActivationInfo, true, true);
 		return;
 	}
-	Task->OnBlendOut.AddDynamic(this, &UGa_Parkour::OnMontageFinished);
 	Task->OnCompleted.AddDynamic(this, &UGa_Parkour::OnMontageFinished);
 	Task->OnInterrupted.AddDynamic(this, &UGa_Parkour::OnMontageAborted);
 	Task->OnCancelled.AddDynamic(this, &UGa_Parkour::OnMontageAborted);
@@ -79,8 +139,41 @@ void UGa_Parkour::ActivateAbility(const FGameplayAbilitySpecHandle Handle, const
 void UGa_Parkour::EndAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
 	const FGameplayAbilityActivationInfo ActivationInfo, bool bReplicateEndAbility, bool bWasCancelled)
 {
-	RestoreMovement(ActorInfo ? Cast<ACharacter>(ActorInfo->AvatarActor.Get()) : nullptr);
+	ACharacter* Character = ActorInfo ? Cast<ACharacter>(ActorInfo->AvatarActor.Get()) : nullptr;
+	if (bMovementOverridden && Character) ResolveEmbeddedCapsule(Character, bWasCancelled);
+	RestoreMovement(Character);
 	Super::EndAbility(Handle, ActorInfo, ActivationInfo, bReplicateEndAbility, bWasCancelled);
+}
+
+void UGa_Parkour::ResolveEmbeddedCapsule(ACharacter* Character, bool bAborted) const
+{
+	UCapsuleComponent* Capsule = Character->GetCapsuleComponent();
+	if (UPrimitiveComponent* Obstacle = ActivePlan.Obstacle.Get()) Capsule->IgnoreComponentWhenMoving(Obstacle, false);
+	const FVector Up(0.f, 0.f, Capsule->GetScaledCapsuleHalfHeight());
+	if (HasRoomForCapsule(Character, Character->GetActorLocation() - Up, false))
+	{
+		if (UPrimitiveComponent* Obstacle = ActivePlan.Obstacle.Get(); Obstacle && Obstacle->OverlapComponent(Character->GetActorLocation(), FQuat::Identity, RecoveryShape(Capsule)))
+		{
+			Character->SetActorLocation(Character->GetActorLocation() + FVector(0.f, 0.f, 2.f), false, nullptr, ETeleportType::TeleportPhysics);
+		}
+		return;
+	}
+
+	const FVector Feet = bAborted && HasRoomForCapsule(Character, StartFeet, false) ? StartFeet : ActivePlan.LandLocation;
+	FVector Spot = Feet + Up + FVector(0.f, 0.f, 2.f);
+	bool bFound = HasRoomForCapsule(Character, Feet, false);
+	if (!bFound)
+	{
+		bFound = Character->GetWorld()->FindTeleportSpot(Character, Spot, Character->GetActorRotation())
+			&& HasRoomForCapsule(Character, Spot - Up, false);
+	}
+	if (!bFound)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Parkour: no clear spot for %s; leaving actor in place."), *Character->GetName());
+		return;
+	}
+	Character->SetActorLocation(Spot, false, nullptr, ETeleportType::TeleportPhysics);
+	Character->GetCharacterMovement()->StopMovementImmediately();
 }
 
 void UGa_Parkour::OnMontageFinished()
@@ -99,11 +192,15 @@ void UGa_Parkour::RestoreMovement(ACharacter* Character)
 	bMovementOverridden = false;
 	if (Character)
 	{
+		const float HalfHeight = Character->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+		RestoreCollisionWhenClear(Character, ActivePlan.Obstacle, StartFeet + FVector(0.f, 0.f, HalfHeight + 2.f), 0);
 		if (UCharacterMovementComponent* Movement = Character->GetCharacterMovement(); Movement && Movement->MovementMode == MOVE_Flying)
 		{
-			Movement->SetMovementMode(MOVE_Walking);
+			FFindFloorResult Floor;
+			Movement->FindFloor(Character->GetCapsuleComponent()->GetComponentLocation(), Floor, false);
+			Movement->SetMovementMode(Floor.IsWalkableFloor() ? MOVE_Walking : MOVE_Falling);
 		}
-		if (UPrimitiveComponent* Obstacle = ActivePlan.Obstacle.Get()) Character->GetCapsuleComponent()->IgnoreComponentWhenMoving(Obstacle, false);
+		if (UAntataLocomotionComponent* Locomotion = Character->FindComponentByClass<UAntataLocomotionComponent>()) Locomotion->ClearActionTag(this);
 		if (UMotionWarpingComponent* Warping = Character->FindComponentByClass<UMotionWarpingComponent>())
 		{
 			Warping->RemoveWarpTarget(EdgeWarpTarget);
@@ -171,6 +268,8 @@ bool UGa_Parkour::FindTraversal(const ACharacter* Character, FParkourPlan& OutPl
 	OutPlan.EdgeLocation = FVector(WallPoint.X, WallPoint.Y, TopHit.ImpactPoint.Z);
 	OutPlan.Facing = Into.Rotation();
 	OutPlan.LedgeHeight = LedgeHeight;
+	const FVector Rise = OutPlan.EdgeLocation - Into * (Radius + 2.f);
+	if (!HasRoomForCapsule(Character, Rise) || !HasRoomForCapsule(Character, OutPlan.EdgeLocation)) return false;
 
 	if (VaultMontage && LedgeHeight <= MaxVaultHeight)
 	{
@@ -233,11 +332,12 @@ bool UGa_Parkour::FindVaultLanding(const ACharacter* Character, const FVector& E
 	return true;
 }
 
-bool UGa_Parkour::HasRoomForCapsule(const ACharacter* Character, const FVector& FeetLocation) const
+bool UGa_Parkour::HasRoomForCapsule(const ACharacter* Character, const FVector& FeetLocation, bool bStandingHeight) const
 {
 	const UCapsuleComponent* Capsule = Character->GetCapsuleComponent();
 	const float Radius = Capsule->GetScaledCapsuleRadius();
-	const float HalfHeight = Capsule->GetScaledCapsuleHalfHeight();
+	const float DefaultHalfHeight = Character->GetClass()->GetDefaultObject<ACharacter>()->GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight() * Capsule->GetShapeScale();
+	const float HalfHeight = FMath::Max(Capsule->GetScaledCapsuleHalfHeight(), bStandingHeight ? DefaultHalfHeight : 0.f);
 	const FVector CapsuleCenter = FeetLocation + FVector(0.f, 0.f, HalfHeight + 2.f);
 	FCollisionQueryParams Params(SCENE_QUERY_STAT(ParkourRoom), false, Character);
 	FCollisionResponseParams Response;

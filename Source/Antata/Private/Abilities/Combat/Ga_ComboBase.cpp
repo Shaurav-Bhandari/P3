@@ -14,6 +14,7 @@
 #include "GameplayEffect.h"
 #include "Abilities/Combat/CoreCombatTags.h"
 #include "Abilities/Combat/CombatMeter/CoreCombatMeterTags.h"
+#include "Abilities/Equipment/CombatLoadoutComponent.h"
 
 #include "Logs.h"
 
@@ -55,14 +56,15 @@ bool UGa_ComboBase::CanActivateAbility(const FGameplayAbilitySpecHandle Handle, 
 		return false;
 	}
 	const UAbilitySystemComponent* AbilitySystemComponent = ActorInfo ? ActorInfo->AbilitySystemComponent.Get() : nullptr;
-	if (!AbilitySystemComponent || !AttackSet)
+	UAttackSetData* ResolvedAttackSet = ResolveAttackSet(ActorInfo);
+	if (!AbilitySystemComponent || !ResolvedAttackSet)
 	{
 		return false;
 	}
 	FGameplayTagContainer Tags;
 	AbilitySystemComponent->GetOwnedGameplayTags(Tags);
-	const int32 Entry = AttackSet->FindEntry(Tags);
-	const bool bCanActivate = AttackSet->Nodes.IsValidIndex(Entry) && CanAffordNode(AttackSet->Nodes[Entry], AbilitySystemComponent);
+	const int32 Entry = ResolvedAttackSet->FindEntry(Tags);
+	const bool bCanActivate = ResolvedAttackSet->Nodes.IsValidIndex(Entry) && CanAffordNode(ResolvedAttackSet->Nodes[Entry], AbilitySystemComponent);
 	UE_LOG(LogAntataGAS, Verbose, TEXT("CanActivate entry=%d result=%d"), Entry, bCanActivate);
 	return bCanActivate;
 }
@@ -75,6 +77,8 @@ void UGa_ComboBase::ActivateAbility(const FGameplayAbilitySpecHandle Handle, con
 		return;
 	}
 
+	ActiveAttackSet = ResolveAttackSet(ActorInfo);
+
 	// 1) Choose the entry node from the tags as they are NOW (e.g. Combo.Light.2 from a running light combo)...
 	FGameplayTagContainer Tags;
 	UAbilitySystemComponent* AbilitySystemComponent = ActorInfo ? ActorInfo->AbilitySystemComponent.Get() : nullptr;
@@ -84,8 +88,8 @@ void UGa_ComboBase::ActivateAbility(const FGameplayAbilitySpecHandle Handle, con
 		return;
 	}
 	AbilitySystemComponent->GetOwnedGameplayTags(Tags);
-	const int32 Entry = AttackSet->FindEntry(Tags);
-	if (!AttackSet->Nodes.IsValidIndex(Entry))
+	const int32 Entry = ActiveAttackSet->FindEntry(Tags);
+	if (!ActiveAttackSet->Nodes.IsValidIndex(Entry))
 	{
 		EndAbility(Handle, ActorInfo, ActivationInfo, true, true);
 		return;
@@ -113,6 +117,7 @@ void UGa_ComboBase::EndAbility(const FGameplayAbilitySpecHandle Handle, const FG
 	bInputBuffered = false;
 	MontageTask = nullptr;
 	CurrentMontage = nullptr;
+	ActiveAttackSet = nullptr;
 	Super::EndAbility(Handle, ActorInfo, ActivationInfo, bReplicateEndAbility, bWasCancelled);
 }
 
@@ -121,13 +126,13 @@ void UGa_ComboBase::EndAbility(const FGameplayAbilitySpecHandle Handle, const FG
 /* ================================================================== */
 void UGa_ComboBase::StartNode(int32 NodeIndex)
 {
-	if (!AttackSet || !AttackSet->Nodes.IsValidIndex(NodeIndex))
+	if (!ActiveAttackSet || !ActiveAttackSet->Nodes.IsValidIndex(NodeIndex))
 	{
 		EndAbility(CurrentSpecHandle, CurrentActorInfo, CurrentActivationInfo, true, true);
 		return;
 	}
 	
-	const FAttackNode& Node = AttackSet->Nodes[NodeIndex];
+	const FAttackNode& Node = ActiveAttackSet->Nodes[NodeIndex];
 	
 	ClearNodeState();
 	CurrentNode = NodeIndex;
@@ -147,7 +152,7 @@ void UGa_ComboBase::StartNode(int32 NodeIndex)
 		return;
 	}
 	OnNodeStarted(NodeIndex, Node);
-	SendComboEvent(GetAbilitySystemComponentFromActorInfo(), GetAvatarActorFromActorInfo(), CoreCombatMeterTags::Event_NodeStarted.GetTag(), AttackSet, NodeIndex, Node.GrantedTags, nullptr);
+	SendComboEvent(GetAbilitySystemComponentFromActorInfo(), GetAvatarActorFromActorInfo(), CoreCombatMeterTags::Event_NodeStarted.GetTag(), ActiveAttackSet, NodeIndex, Node.GrantedTags, nullptr);
 }
 
 bool UGa_ComboBase::PlayNodeMontage(const FAttackNode& Node)
@@ -194,13 +199,13 @@ void UGa_ComboBase::RequestAdvance()
 bool UGa_ComboBase::TryAdvance()
 {
 	UAbilitySystemComponent* AbilitySystemComponent = GetAbilitySystemComponentFromActorInfo();
-	if (!AbilitySystemComponent || !AttackSet) return false;
+	if (!AbilitySystemComponent || !ActiveAttackSet) return false;
 	
 	FGameplayTagContainer Tags;
 	AbilitySystemComponent->GetOwnedGameplayTags(Tags);
 	
-	const int32 Next = AttackSet->FindNext(CurrentNode, Tags);
-	if ( !AttackSet->Nodes.IsValidIndex(Next) ||  !CanAffordNode(AttackSet->Nodes[Next], AbilitySystemComponent)) return false;
+	const int32 Next = ActiveAttackSet->FindNext(CurrentNode, Tags);
+	if ( !ActiveAttackSet->Nodes.IsValidIndex(Next) ||  !CanAffordNode(ActiveAttackSet->Nodes[Next], AbilitySystemComponent)) return false;
 	
 	StartNode(Next);
 	return true;
@@ -326,13 +331,13 @@ bool UGa_ComboBase::IsStaleWindowEvent(const FGameplayEventData& Payload) const
 
 void UGa_ComboBase::OnHitEvent(FGameplayEventData Payload)
 {
-	if (!HasAuthority(&CurrentActivationInfo) || !AttackSet || !AttackSet->Nodes.IsValidIndex(CurrentNode)) { return; }
+	if (!HasAuthority(&CurrentActivationInfo) || !ActiveAttackSet || !ActiveAttackSet->Nodes.IsValidIndex(CurrentNode)) { return; }
  
 	AActor* Avatar = GetAvatarActorFromActorInfo();
 	UWorld* World = GetWorld();
 	if (!Avatar || !World) { return; }
  
-	const FAttackNode& Node = AttackSet->Nodes[CurrentNode];
+	const FAttackNode& Node = ActiveAttackSet->Nodes[CurrentNode];
 	const float Scale = FMath::IsNearlyZero(Payload.EventMagnitude) ? 1.f : Payload.EventMagnitude;
  
 	const FVector Origin = Avatar->GetActorLocation() + Avatar->GetActorRotation().RotateVector(Node.Trace.Offset);
@@ -352,7 +357,7 @@ void UGa_ComboBase::OnHitEvent(FGameplayEventData Payload)
 		if (UAbilitySystemComponent* TargetASC = UAbilitySystemGlobals::GetAbilitySystemComponentFromActor(Target))
 		{
 			OnHitTarget(Node, TargetASC, Hit, Scale);
-			SendComboEvent(GetAbilitySystemComponentFromActorInfo(), Avatar, CoreCombatMeterTags::Event_HitConfirmed.GetTag(), AttackSet, CurrentNode, Node.GrantedTags, Target);
+			SendComboEvent(GetAbilitySystemComponentFromActorInfo(), Avatar, CoreCombatMeterTags::Event_HitConfirmed.GetTag(), ActiveAttackSet, CurrentNode, Node.GrantedTags, Target);
 		}
 	}
 }
@@ -367,12 +372,15 @@ void UGa_ComboBase::OnHitTarget(const FAttackNode& Node, UAbilitySystemComponent
 		return;
 	}
 
+	const FPostureHitResult PostureResult = UPostureCombatLibrary::ProcessHit(
+		SourceASC, TargetASC, Node.Damage * Scale, Node.PostureDamage * Scale, PostureRules, Node.AttackClass);
+
 	const TSubclassOf<UGameplayEffect> DamageGE =
 		Node.DamageEffectOverride
 			? Node.DamageEffectOverride
 			: DamageEffectClass;
 
-	if (DamageGE)
+	if (DamageGE && PostureResult.HealthDamage > 0.f)
 	{
 		FGameplayEffectSpecHandle SpecHandle =
 			MakeOutgoingGameplayEffectSpec(
@@ -386,8 +394,8 @@ void UGa_ComboBase::OnHitTarget(const FAttackNode& Node, UAbilitySystemComponent
 			if (Spec)
 			{
 				Spec->SetSetByCallerMagnitude(
-					TAG_Data_Damage,
-					Node.Damage * Scale);
+						TAG_Data_Damage,
+						PostureResult.HealthDamage);
 
 				Spec->GetContext().AddHitResult(Hit);
 
@@ -398,6 +406,7 @@ void UGa_ComboBase::OnHitTarget(const FAttackNode& Node, UAbilitySystemComponent
 		}
 	}
 
+	if (PostureResult.bApplyOnHitEffects)
 	for (const TSubclassOf<UGameplayEffect>& Extra : Node.OnHitEffects)
 	{
 		if (!Extra)
@@ -425,4 +434,19 @@ void UGa_ComboBase::OnHitTarget(const FAttackNode& Node, UAbilitySystemComponent
 		}
 	}
 
+}
+
+UAttackSetData* UGa_ComboBase::ResolveAttackSet(const FGameplayAbilityActorInfo* ActorInfo) const
+{
+	if (bUseLoadoutAttackSet && ActorInfo)
+	{
+		if (const AActor* Avatar = ActorInfo->AvatarActor.Get())
+		{
+			if (UCombatLoadoutComponent* Loadout = Avatar->FindComponentByClass<UCombatLoadoutComponent>())
+			{
+				if (UAttackSetData* LoadoutSet = Loadout->GetActiveAttackSet()) return LoadoutSet;
+			}
+		}
+	}
+	return AttackSet;
 }

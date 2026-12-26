@@ -24,6 +24,8 @@ public:
 	//Input Tag.
 	UPROPERTY(EditDefaultsOnly, Category = "Input")
 	FGameplayTag InputTag;
+	virtual bool IsHoldInput() const { return false; }
+	virtual bool IsToggleInput() const { return false; }
 	
 protected:
 	// explicit opt-out from stagger lock. gets called from a derived constructor

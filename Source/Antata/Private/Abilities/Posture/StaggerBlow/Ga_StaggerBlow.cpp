@@ -17,7 +17,7 @@ UGa_StaggerBlow::UGa_StaggerBlow()
 	// Stagger lock (State.PostureBroken) is enforced once in UAntataGameplayAbilityBase, not repeated here.
 
 	FGameplayTagContainer AssetTags;
-	AssetTags.AddTag(TAG_Ability_Deathblow);
+	AssetTags.AddTag(TAG_Ability_StaggerBlow);
 	SetAssetTags(AssetTags);
 
 	// An execution is not interruptible by a combo take-over or a guard press. (Own attack/guard are cancelled

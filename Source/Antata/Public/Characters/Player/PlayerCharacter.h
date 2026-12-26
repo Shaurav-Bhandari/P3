@@ -100,7 +100,7 @@ public:
 	virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 	virtual void Tick(float DeltaTime) override;
 	
-	UFUNCTION(BlueprintPure, Category = "Movement") bool IsStrafing() const { return (bIsStrafing); }
+	UFUNCTION(BlueprintPure, Category = "Movement") bool IsStrafing() const;
 	UFUNCTION(BlueprintPure) EPlayerLocomotionState GetLocomotionState() const { return CurrentState; };
 	
 	// Drop all inputs that was entered in the buffer. use of this function is viable in cases where the playuer dies or is in a cutscene
@@ -156,6 +156,8 @@ protected:
 private:
 	bool bIsStrafing = false;
 	void SetStrafing(bool bNewStrafing);
+	bool IsHoldInput(const FGameplayTag& InputTag) const;
+	bool IsToggleInput(const FGameplayTag& InputTag) const;
 	bool bIsSprinting = false;
 	//bool bIsCrouching = false;
 	

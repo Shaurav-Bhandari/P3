@@ -8,6 +8,7 @@ DEFINE_LOG_CATEGORY(LogPosture);
 UE_DEFINE_GAMEPLAY_TAG(TAG_Ability_Block,            "Ability.Block");
 UE_DEFINE_GAMEPLAY_TAG(TAG_Ability_PostureBreak,     "Ability.PostureBreak");
 UE_DEFINE_GAMEPLAY_TAG(TAG_Ability_Deathblow,        "Ability.Deathblow");
+UE_DEFINE_GAMEPLAY_TAG(TAG_Ability_StaggerBlow,     "Ability.StaggerBlow");
 UE_DEFINE_GAMEPLAY_TAG(TAG_State_Blocking,           "State.Blocking");
 UE_DEFINE_GAMEPLAY_TAG(TAG_State_Deflecting,         "State.Deflecting");
 UE_DEFINE_GAMEPLAY_TAG(TAG_State_PostureBroken,      "State.PostureBroken");
